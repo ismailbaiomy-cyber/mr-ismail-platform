@@ -72,7 +72,7 @@ window.EduTeacher = (function () {
             return `<div class="list-item" style="cursor:pointer" onclick="location.hash='#/class/${c.id}'">
               <span class="dot ${c.is_open ? 'ok' : 'warn'}"></span>
               <div class="grow"><strong>${E.esc(c.name)}</strong>
-                <div class="small muted">${E.esc(c.grade || '')} • ${n} طالب • كود <span class="code-pill">${E.esc(c.join_code)}</span></div></div>
+                <div class="small muted">${E.esc(c.grade || '')} • ${n} ${n === 1 ? 'طالب' : 'طلاب'} • كود <span class="code-pill">${E.esc(c.join_code)}</span></div></div>
               <span>›</span></div>`;
           }).join('') : `<div class="empty"><div class="big">🏫</div><div>لا توجد فصول بعد.</div>
             <button class="btn sm gold" style="margin-top:10px" onclick="location.hash='#/classes'">إنشاء أول فصل</button></div>`}
@@ -100,7 +100,7 @@ window.EduTeacher = (function () {
           <div class="small muted">${E.esc([c.grade, c.subject, c.group_name].filter(Boolean).join(' • '))}</div>
           <div class="row" style="margin-top:12px">
             <span class="badge gold">كود: <span class="code-pill">${E.esc(c.join_code)}</span></span>
-            <span class="badge">${n} طالب</span>
+            <span class="badge">${n} ${n === 1 ? 'طالب' : 'طلاب'}</span>
           </div>
         </div>`;
       }).join('') + `</div>`
@@ -213,7 +213,7 @@ window.EduTeacher = (function () {
         </div>
       </div>
       <div class="note-box" style="margin-bottom:14px">
-        كل طالب له كود دخول وكلمة مرور. سلّمها له عبر واتساب، ويدخل بها من صفحة «دخول الطالب».
+        كل طالب له كود دخول وكلمة مرور خاصة به. سلّمها له عبر واتساب، ويدخل بها من صفحة «دخول الطالب». كلمة المرور تظهر مرة واحدة عند الإنشاء — ولو ضاعت استخدم «كلمة مرور جديدة».
       </div>
       ${members.length ? `<div class="table-wrap"><table>
         <thead><tr><th>الاسم</th><th>كود الدخول</th><th>الهاتف</th><th>الحالة</th><th>إجراءات</th></tr></thead>
@@ -296,7 +296,7 @@ window.EduTeacher = (function () {
             var err = box.querySelector('#bulkErr');
             if (!lines.length) { err.textContent = 'اكتب اسمًا واحدًا على الأقل.'; return false; }
             var rows = lines.map(function (l) {
-              var parts = l.split(/[,;\t]/).map(function (x) { return x.trim(); });
+              var parts = l.split(/[,;،؛\t]+/).map(function (x) { return x.trim(); });
               return { name: parts[0], phone: parts[1] || null };
             });
             var btn = box.querySelector('.actions .btn.gold');
@@ -343,7 +343,7 @@ window.EduTeacher = (function () {
     var rows = [];
     text.split(/\r?\n/).forEach(function (line) {
       if (!line.trim()) return;
-      var cells = line.split(/[,;\t]/).map(function (c) { return c.replace(/^"|"$/g, '').trim(); });
+      var cells = line.split(/[,;،؛\t]/).map(function (c) { return c.replace(/^"|"$/g, '').trim(); });
       rows.push(cells);
     });
     return rows;
@@ -608,7 +608,7 @@ window.EduTeacher = (function () {
   /* ==================== ALL STUDENTS ==================== */
   async function students(view) {
     var list = await db.allMyStudents();
-    view.innerHTML = head('الطلاب', 'كل طلابك في كل الفصول (' + list.length + ' طالب)') +
+    view.innerHTML = head('الطلاب', 'كل طلابك في كل الفصول (' + list.length + (list.length === 1 ? ' طالب)' : ' طالب)')) +
       `<div class="card">
         <div class="field"><input class="input" id="stuSearch" placeholder="ابحث بالاسم أو كود الدخول أو الهاتف…"></div>
         <div id="stuTable"></div>
