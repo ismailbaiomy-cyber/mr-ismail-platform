@@ -252,3 +252,56 @@ html[data-theme="dark"] .room-status{color:var(--gold-soft)}
   .room-side{max-height:340px}
   .tiles{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
 }
+
+/* ================= colour themes (variables only) ================= */
+/* 1) navy — الافتراضي (كما هو)  */
+
+/* 2) emerald — زمردي */
+html[data-theme-style="emerald"]{
+  --navy:#064e3b; --navy-2:#065f46; --navy-3:#047857;
+  --gold:#f59e0b; --gold-soft:#fbbf24; --gold-pale:#fef3c7;
+  --bg:#f0faf6; --card:#ffffff; --card-2:#f2faf7;
+  --text:#0f2e26; --muted:#4b6f66; --line:#d5ece3;
+  --ok:#0f9d58; --warn:#d97706; --bad:#c0392b;
+}
+html[data-theme="dark"][data-theme-style="emerald"]{
+  --navy:#03251c; --navy-2:#064e3b; --navy-3:#065f46;
+  --bg:#04150f; --card:#0a241b; --card-2:#0d2c21;
+  --text:#e6f7f0; --muted:#8fb9ac; --line:#154437; --gold-pale:#2b2410;
+}
+
+/* 3) crimson — أحمر ملكي */
+html[data-theme-style="crimson"]{
+  --navy:#7f1d1d; --navy-2:#991b1b; --navy-3:#b91c1c;
+  --gold:#fbbf24; --gold-soft:#fcd34d; --gold-pale:#fef3c7;
+  --bg:#fdf5f4; --card:#ffffff; --card-2:#fdf7f6;
+  --text:#3b1113; --muted:#7f5555; --line:#f2dcdb;
+  --ok:#15803d; --warn:#c2410c; --bad:#9f1239;
+}
+html[data-theme="dark"][data-theme-style="crimson"]{
+  --navy:#2a0a0a; --navy-2:#4c0f0f; --navy-3:#7f1d1d;
+  --bg:#180707; --card:#240b0b; --card-2:#2c0f0f;
+  --text:#fdeceb; --muted:#c79a98; --line:#4a1c1c; --gold-pale:#2b2410;
+}
+
+/* 4) royal — بنفسجي ملكي */
+html[data-theme-style="royal"]{
+  --navy:#4c1d95; --navy-2:#5b21b6; --navy-3:#6d28d9;
+  --gold:#fbbf24; --gold-soft:#fcd34d; --gold-pale:#fef3c7;
+  --bg:#f7f4fe; --card:#ffffff; --card-2:#f9f6ff;
+  --text:#2a1454; --muted:#6b5b8f; --line:#e6ddf9;
+  --ok:#0f9d58; --warn:#d97706; --bad:#c0392b;
+}
+html[data-theme="dark"][data-theme-style="royal"]{
+  --navy:#1b0b3a; --navy-2:#2e1065; --navy-3:#4c1d95;
+  --bg:#0d0722; --card:#170e33; --card-2:#1e1240;
+  --text:#efe9ff; --muted:#a99ad0; --line:#33235e; --gold-pale:#2b2410;
+}
+
+/* theme picker */
+.theme-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px}
+.theme-card{border:2px solid var(--line); border-radius:12px; padding:10px; cursor:pointer; background:var(--card); text-align:center}
+.theme-card.active{border-color:var(--gold); box-shadow:0 0 0 3px rgba(201,162,39,.18)}
+.theme-swatch{height:44px; border-radius:8px; margin-bottom:8px; display:flex; overflow:hidden}
+.theme-swatch span{flex:1}
+.theme-name{font-size:.85rem; font-weight:800}

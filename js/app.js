@@ -196,6 +196,7 @@
     try {
       var profile = await E.auth.loadProfile();
       if (!profile) { showAuth(location.hash.indexOf('signup') > -1 ? 'signup' : 'login'); return; }
+      if (profile.theme) E.auth.applyThemeStyle(profile.theme);
       renderShell(profile);
       if (!location.hash || location.hash === '#/' || location.hash === '#/login' || location.hash === '#/signup') {
         location.hash = profile.role === 'teacher' ? '#/dashboard' : '#/home';

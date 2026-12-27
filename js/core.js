@@ -185,6 +185,19 @@ window.Edu = (function () {
     state.profile = r.data;
     return r.data;
   }
+  function applyThemeStyle(name) {
+    if (window.EDU_SET_THEME_STYLE) window.EDU_SET_THEME_STYLE(name || 'navy');
+    else document.documentElement.setAttribute('data-theme-style', name || 'navy');
+  }
+  async function setThemeStyle(name) {
+    applyThemeStyle(name);
+    if (!state.session) return;
+    try {
+      var r = await sb.from('edu_profiles').update({ theme: name }).eq('id', state.session.user.id);
+      if (r.error) throw r.error;
+      if (state.profile) state.profile.theme = name;
+    } catch (e) { toast('تم التغيير على هذا الجهاز فقط — تعذّر حفظه في الحساب', 'warn'); }
+  }
   async function updateProfile(patch) {
     var r = await sb.from('edu_profiles').update(patch).eq('id', state.session.user.id).select().maybeSingle();
     if (r.error) throw r.error;
@@ -363,7 +376,7 @@ window.Edu = (function () {
     fmtDate: fmtDate, fmtTime: fmtTime, fmtDateTime: fmtDateTime, weekday: weekday,
     toLocalInput: toLocalInput, relFuture: relFuture, normalizePhone: normalizePhone,
     waShare: waShare, waTo: waTo, codeToEmail: codeToEmail, isEmail: isEmail,
-    auth: { login: login, signup: signup, logout: logout, loadProfile: loadProfile, updateProfile: updateProfile, changePassword: changePassword },
+    auth: { login: login, signup: signup, logout: logout, loadProfile: loadProfile, updateProfile: updateProfile, changePassword: changePassword, applyThemeStyle: applyThemeStyle, setThemeStyle: setThemeStyle },
     db: {
       createClass: createClass, myClasses: myClasses, getClass: getClass, updateClass: updateClass,
       deleteClass: deleteClass, classMembers: classMembers, addStudents: addStudents,

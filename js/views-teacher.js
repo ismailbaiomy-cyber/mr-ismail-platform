@@ -739,6 +739,40 @@ window.EduTeacher = (function () {
     });
   }
 
+
+  function themePickerHtml() {
+    var cur = (E.state.profile && E.state.profile.theme) || 'navy';
+    var themes = [
+      { id: 'navy', name: 'الكحلي والذهبي', c: ['#0e2344', '#c9a227', '#ffffff'] },
+      { id: 'emerald', name: 'الزمردي', c: ['#064e3b', '#f59e0b', '#ffffff'] },
+      { id: 'crimson', name: 'الأحمر الملكي', c: ['#7f1d1d', '#fbbf24', '#ffffff'] },
+      { id: 'royal', name: 'البنفسجي الملكي', c: ['#4c1d95', '#fbbf24', '#ffffff'] }
+    ];
+    return `<div class="card" style="margin-top:16px">
+      <h3>ألوان المنصة</h3>
+      <p class="hint">اختر ألوانك — تُحفظ في حسابك وتظهر على أي جهاز تدخل منه.</p>
+      <div class="theme-grid" id="themeGrid">
+        ${themes.map(function (t) {
+          return `<div class="theme-card ${cur === t.id ? 'active' : ''}" data-theme-id="${t.id}">
+            <div class="theme-swatch">${t.c.map(function (c) { return `<span style="background:${c}"></span>`; }).join('')}</div>
+            <div class="theme-name">${t.name}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }
+
+  function bindThemePicker(root) {
+    E.$$('[data-theme-id]', root).forEach(function (el) {
+      el.onclick = async function () {
+        var id = el.getAttribute('data-theme-id');
+        await E.auth.setThemeStyle(id);
+        E.$$('[data-theme-id]', root).forEach(function (x) { x.classList.toggle('active', x === el); });
+        E.toast('تم تغيير الألوان', 'ok', 1800);
+      };
+    });
+  }
+
   /* ==================== SETTINGS ==================== */
   async function settings(view) {
     var me = E.state.profile;
@@ -757,7 +791,9 @@ window.EduTeacher = (function () {
           <button class="btn" id="savePw">تغيير كلمة المرور</button>
           <p class="hint" style="margin-top:10px">6 أحرف على الأقل.</p>
         </div>
-      </div>`;
+      </div>
+      ${themePickerHtml()}`;
+    bindThemePicker(view);
 
     document.getElementById('saveProfile').onclick = async function () {
       try {
