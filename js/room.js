@@ -49,6 +49,8 @@ window.EduRoom = (function () {
 
   /* ---------------- main ---------------- */
   async function open(view, lessonId) {
+    if (R) { try { teardown(); } catch (e) {} }
+    R = null;
     var me = E.state.profile;
     var lesson = await db.getLesson(lessonId);
     if (!lesson) { view.innerHTML = '<div class="card">الحصة غير موجودة.</div>'; return; }
@@ -194,6 +196,12 @@ window.EduRoom = (function () {
 
   /* ---------------- realtime channel ---------------- */
   async function connectChannel() {
+    var topic = 'realtime:edu-lesson-' + R.lesson.id;
+    try {
+      E.sb.getChannels().forEach(function (c) {
+        if (c && c.topic === topic) { try { E.sb.removeChannel(c); } catch (e) {} }
+      });
+    } catch (e) {}
     var ch = E.sb.channel('edu-lesson-' + R.lesson.id, {
       config: { presence: { key: R.me.id }, broadcast: { self: false } }
     });
