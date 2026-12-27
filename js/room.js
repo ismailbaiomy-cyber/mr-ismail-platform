@@ -18,10 +18,30 @@ window.EduRoom = (function () {
   function log() { try { console.log.apply(console, ['[room]'].concat([].slice.call(arguments))); } catch (e) {} }
 
   /* ---------------- mic ---------------- */
+  function withTimeout(promise, ms, label) {
+    return new Promise(function (resolve, reject) {
+      var done = false;
+      var t = setTimeout(function () {
+        if (done) return;
+        done = true;
+        var err = new Error(label || 'انتهت مهلة طلب الميكروفون');
+        err.name = 'TimeoutError';
+        reject(err);
+      }, ms);
+      promise.then(function (v) { if (!done) { done = true; clearTimeout(t); resolve(v); } },
+                   function (e) { if (!done) { done = true; clearTimeout(t); reject(e); } });
+    });
+  }
+
   async function getMic() {
     var constraints = { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } };
     try {
-      return await navigator.mediaDevices.getUserMedia(constraints);
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        var e0 = new Error('no media devices');
+        e0.name = 'NotFoundError';
+        throw e0;
+      }
+      return await withTimeout(navigator.mediaDevices.getUserMedia(constraints), 8000, 'mic timeout');
     } catch (e) {
       if (TEST_AUDIO) {
         // مسار اختبار فقط: نغمة صامتة لاختبار مرور الصوت في متصفح بلا ميكروفون
@@ -44,6 +64,7 @@ window.EduRoom = (function () {
     if (n === 'NotAllowedError' || n === 'SecurityError') return 'المتصفح رفض إذن الميكروفون. افتح إعدادات الموقع واسمح بالميكروفون ثم أعد المحاولة.';
     if (n === 'NotFoundError' || n === 'OverconstrainedError') return 'لا يوجد ميكروفون متاح على هذا الجهاز.';
     if (n === 'NotReadableError') return 'الميكروفون مشغول بتطبيق آخر.';
+    if (n === 'TimeoutError') return 'لم يستجب المتصفح لطلب الميكروفون. اضغط زر الميكروفون وحاول مرة أخرى، وتأكد من السماح للموقع بالميكروفون.';
     return 'تعذّر تشغيل الميكروفون: ' + (e && e.message ? e.message : 'خطأ غير معروف');
   }
 
