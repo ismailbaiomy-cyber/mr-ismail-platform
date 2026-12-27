@@ -657,12 +657,14 @@ window.EduTeacher = (function () {
             <div class="k">رابط الدخول</div><div style="word-break:break-all" class="small">${E.esc(E.links.lessonLink(l.join_code))}</div>
           </div>
           <div class="row">
+            <a class="btn sm gold" href="#/room/${l.id}">بدء الحصة الآن</a>
             <button class="btn sm" id="copyLink">نسخ الرابط</button>
             <button class="btn sm wa" id="waBtn">دعوة عبر واتساب</button>
           </div>
           <div class="note-box" style="margin-top:14px">
-            الفصل المباشر (الصوت والدردشة) قيد التنفيذ — المرحلة الثالثة. الرابط وكود الحصة يعملان الآن،
-            وغرفة الحصة تُفتح للطلاب بمجرد اختبار الصوت من جهازين.
+            الحصة تعمل مباشرة: صوت ثنائي الاتجاه، دردشة، رفع يد، وتسجيل حضور تلقائي.
+            الصوت مجاني عبر WebRTC ومريح حتى ٥–١٠ طلاب في نفس الحصة؛ فوق ذلك يحتاج خدمة صوت مدفوعة.
+            يحتاج كل طالب أن يفتح الرابط من متصفح ويسمح بالميكروفون.
           </div>
         </div>
         <div class="card">

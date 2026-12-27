@@ -136,9 +136,14 @@ window.EduStudent = (function () {
           <div class="k">الحالة</div><div>${l.status === 'live' ? 'مباشرة الآن' : l.status === 'ended' ? 'منتهية' : 'لم تبدأ بعد'}</div>
         </div>
         ${l.notes ? `<p>${E.esc(l.notes)}</p>` : ''}
-        <div class="note-box">الفصل المباشر (الصوت والدردشة والسبورة) قيد التنفيذ — المرحلة الثالثة.
-          هذه الصفحة تعرض بيانات الحصة، وستُفتح غرفة الحصة هنا بمجرد اختبارها.</div>
-        <a class="btn ghost" style="margin-top:14px" href="#/class/${l.class_id}">← رجوع للفصل</a>
+        <div class="row" style="margin-top:6px">
+          <a class="btn gold" href="#/room/${l.id}">دخول الحصة</a>
+          <a class="btn ghost" href="#/class/${l.class_id}">← رجوع للفصل</a>
+        </div>
+        <div class="note-box" style="margin-top:14px">
+          داخل الحصة: تسمع المعلم، وتكتب في الدردشة، وترفع يدك لطلب الكلام — والميكروفون يُفتح بإذن المعلم.
+          اسمح للمتصفح باستخدام الميكروفون عند الطلب.
+        </div>
       </div>`;
   }
 
