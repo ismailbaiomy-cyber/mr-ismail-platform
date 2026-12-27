@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>المنصة | مستر إسماعيل بيومي</title>
+<meta name="theme-color" content="#0e2344">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e2344'/%3E%3Ctext x='32' y='43' font-size='30' font-family='sans-serif' font-weight='bold' fill='%23e8c96a' text-anchor='middle'%3E%D8%A5%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- ================= AUTH ================= -->
+<div id="auth-screen" class="hide"></div>
+
+<!-- ================= APP ================= -->
+<div id="app-screen" class="hide">
+  <header class="app-top no-print">
+    <div class="wrap">
+      <a class="brand" href="index.html">
+        <span class="mark">إ.ب</span>
+        <span>منصة مستر إسماعيل بيومي<small id="roleLabel">لوحة المعلم</small></span>
+      </a>
+      <div class="who">
+        <span class="small" id="whoName" style="color:rgba(255,255,255,.85)"></span>
+        <span class="avatar" id="whoAvatar">—</span>
+        <button class="icon-btn" id="themeBtn" title="الوضع الليلي">🌙</button>
+        <button class="icon-btn" id="logoutBtn" title="خروج">⏏</button>
+      </div>
+    </div>
+  </header>
+  <div class="app-body">
+    <nav class="side no-print" id="side"></nav>
+    <main class="main" id="view">
+      <div class="loading"><span class="spinner"></span> جارٍ التحميل…</div>
+    </main>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<script src="js/theme.js"></script>
+<script src="js/config.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="js/core.js"></script>
+<script src="js/views-teacher.js"></script>
+<script src="js/views-student.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
