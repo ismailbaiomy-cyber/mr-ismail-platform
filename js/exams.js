@@ -358,32 +358,134 @@ window.EduExams = (function () {
     });
   }
 
-  /* ================= TEACHER: results + manual marking ================= */
+  /* ================= TEACHER: results + reports (Phase 6) ================= */
+  function pctOf(a) {
+    if (a.score == null || !a.max_score) return null;
+    return Math.round((a.score / a.max_score) * 100);
+  }
+
+  function waPhone(p) {
+    var d = String(p || '').replace(/[^0-9]/g, '');
+    if (d.indexOf('00') === 0) d = d.slice(2);
+    return d.length >= 8 ? d : '';
+  }
+
   async function results(view, examId) {
     var ex = (await sb.from('edu_exams').select('*').eq('id', examId).maybeSingle()).data;
     var qs = (await sb.from('edu_questions').select('*').eq('exam_id', examId).order('position')).data || [];
     var at = (await sb.from('edu_attempts').select('*').eq('exam_id', examId).order('started_at')).data || [];
     var ids = at.map(function (a) { return a.student_id; });
-    var prof = ids.length ? (await sb.from('edu_profiles').select('id,full_name').in('id', ids)).data || [] : [];
-    var names = {}; prof.forEach(function (p) { names[p.id] = p.full_name; });
+    var prof = ids.length ? (await sb.from('edu_profiles').select('id,full_name,phone').in('id', ids)).data || [] : [];
+    var names = {}, phones = {};
+    prof.forEach(function (p) { names[p.id] = p.full_name; phones[p.id] = p.phone; });
     var max = qs.reduce(function (a, q) { return a + Number(q.marks); }, 0);
+    var ansAll = at.length ? (await sb.from('edu_answers').select('*').in('attempt_id', at.map(function (a) { return a.id; }))).data || [] : [];
 
-    view.innerHTML = head('نتائج: ' + ex.title, at.length + ' محاولة • الدرجة الكاملة ' + max,
-      `<a class="btn ghost" href="#/exam/${examId}">← تحرير الاختبار</a>`) +
+    // ---- per-attempt percentages
+    var done = at.filter(function (a) { return a.score != null; });
+    var pcts = done.map(pctOf).filter(function (x) { return x != null; });
+    var avg = pcts.length ? Math.round(pcts.reduce(function (s, x) { return s + x; }, 0) / pcts.length) : null;
+    var hi = pcts.length ? Math.max.apply(null, pcts) : null;
+    var lo = pcts.length ? Math.min.apply(null, pcts) : null;
+    var passed = pcts.filter(function (x) { return x >= 50; }).length;
+    var needMark = at.filter(function (a) { return a.status === 'submitted'; }).length;
+
+    // ---- per-question difficulty (0 = nobody answered, 1 = everybody got full marks)
+    var qStats = qs.map(function (q, i) {
+      var got = 0, tried = 0, full = 0;
+      ansAll.forEach(function (x) {
+        if (x.question_id !== q.id) return;
+        var sc = x.manual_score != null ? Number(x.manual_score) : (x.auto_score != null ? Number(x.auto_score) : null);
+        if (sc == null) return;
+        tried++;
+        got += sc;
+        if (sc >= Number(q.marks)) full++;
+      });
+      var marks = Number(q.marks) || 1;
+      return {
+        q: q, n: i + 1,
+        tried: tried,
+        ratio: tried ? got / (tried * marks) : null,
+        fullPct: tried ? Math.round(full / tried * 100) : null,
+        avgScore: tried ? Math.round((got / tried) * 10) / 10 : null
+      };
+    });
+    var hardest = qStats.filter(function (s) { return s.ratio != null; })
+      .sort(function (a, b) { return a.ratio - b.ratio; });
+
+    // ---- score distribution in 10-point bands
+    var bands = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    pcts.forEach(function (p) { bands[Math.min(9, Math.floor(p / 10))]++; });
+    var bandMax = Math.max.apply(null, bands) || 1;
+
+    var stats = at.length ? `<div class="grid g4" style="gap:12px;margin-bottom:14px">
+        ${[['عدد المحاولات', at.length],
+           ['متوسط النسبة', avg != null ? avg + '%' : '—'],
+           ['أعلى نسبة', hi != null ? hi + '%' : '—'],
+           ['أقل نسبة', lo != null ? lo + '%' : '—'],
+           ['ناجح (50% أو أكثر)', pcts.length ? passed + ' من ' + pcts.length : '—'],
+           ['يحتاج تصحيح يدوي', needMark],
+           ['الدرجة الكاملة', max],
+           ['الأسئلة', qs.length]
+          ].map(function (x) {
+            return `<div class="card tight"><div class="small muted">${x[0]}</div><div style="font-size:1.5rem;font-weight:900">${x[1]}</div></div>`;
+          }).join('')}
+      </div>
+      <div class="card" style="margin-bottom:14px">
+        <strong>توزيع الدرجات</strong>
+        <div style="margin-top:10px;display:flex;align-items:flex-end;gap:8px;height:120px">
+          ${bands.map(function (n, i) {
+            var h = Math.round(n / bandMax * 100);
+            return `<div style="flex:1;text-align:center">
+              <div style="font-size:.8rem;font-weight:800">${n || ''}</div>
+              <div style="height:${Math.max(n ? 6 : 2, h)}px;background:${n ? 'var(--gold)' : 'var(--line)'};border-radius:6px 6px 0 0;margin-top:4px"></div>
+              <div class="small muted" style="margin-top:4px">${i * 10}</div>
+            </div>`;
+          }).join('')}
+        </div>
+        <div class="small muted" style="margin-top:6px">المحور الأفقي: النسبة من 0 إلى 100 (كل عمود يبدأ من قيمته).</div>
+      </div>
+      ${hardest.length ? `<div class="card" style="margin-bottom:14px">
+        <div class="row between"><strong>أصعب الأسئلة</strong><span class="small muted">مرتبة من الأصعب</span></div>
+        <div class="table-wrap" style="margin-top:8px"><table>
+          <thead><tr><th>#</th><th>السؤال</th><th>النوع</th><th>متوسط الدرجة</th><th>نسبة الإجابة الكاملة</th></tr></thead>
+          <tbody>${hardest.map(function (s) {
+            return `<tr>
+              <td>${s.n}</td>
+              <td>${E.esc(String(s.q.text).slice(0, 90))}</td>
+              <td>${TYPES[s.q.type] || s.q.type}</td>
+              <td>${s.avgScore} / ${s.q.marks}</td>
+              <td><strong style="color:${s.fullPct >= 70 ? 'var(--ok)' : s.fullPct >= 40 ? 'var(--gold)' : 'var(--bad)'}">${s.fullPct}%</strong>
+                <div class="small muted">${s.tried} إجابة</div></td>
+            </tr>`;
+          }).join('')}</tbody></table></div>
+      </div>` : ''}` : '';
+
+    view.innerHTML = head('نتائج وتقرير: ' + ex.title, at.length + ' محاولة • الدرجة الكاملة ' + max,
+      `<a class="btn ghost" href="#/exam/${examId}">← تحرير الاختبار</a>
+       <button class="btn ghost" id="printReport">طباعة / PDF</button>`) +
+      stats +
       (at.length ? `<div class="table-wrap"><table>
         <thead><tr><th>الطالب</th><th>الحالة</th><th>الدرجة</th><th>النسبة</th><th></th></tr></thead>
         <tbody>${at.map(function (a) {
-          var pct = a.max_score ? Math.round((a.score || 0) / a.max_score * 100) : 0;
+          var pct = pctOf(a);
+          var ph = waPhone(phones[a.student_id]);
+          var msg = 'نتيجة ' + (names[a.student_id] || '') + ' في «' + ex.title + '»: ' + (a.score != null ? a.score + ' من ' + (a.max_score || max) + ' (' + pct + '%)' : 'لم تُصحح بعد') + ' — منصة مستر إسماعيل بيومي';
           return `<tr>
             <td><strong>${E.esc(names[a.student_id] || '—')}</strong><div class="small muted">${E.esc(E.fmtDateTime(a.submitted_at || a.started_at))}</div></td>
             <td>${a.status === 'marked' ? '<span class="badge ok">مصحح</span>' : a.status === 'submitted' ? '<span class="badge warn">يحتاج تصحيح</span>' : '<span class="badge">جارٍ</span>'}</td>
             <td>${a.score != null ? a.score + ' / ' + (a.max_score || max) : '—'}</td>
-            <td>${a.score != null ? pct + '%' : '—'}</td>
-            <td><button class="btn sm" data-mark="${a.id}">تصحيح / عرض</button></td>
+            <td>${pct != null ? pct + '%' : '—'}</td>
+            <td><div class="row">
+              <button class="btn sm" data-mark="${a.id}">تصحيح / عرض</button>
+              ${ph && a.score != null ? `<a class="btn sm ghost" target="_blank" rel="noopener" href="https://wa.me/${ph}?text=${encodeURIComponent(msg)}">واتساب</a>` : ''}
+            </div></td>
           </tr>`;
         }).join('')}</tbody></table></div>`
-        : `<div class="card"><div class="empty"><div class="big">📊</div><div>لا محاولات بعد.</div></div></div>`);
+        : `<div class="card"><div class="empty"><div class="big">📊</div><div>لا محاولات بعد — التقرير يظهر تلقائيًا أول ما يسلم طالب.</div></div></div>`);
 
+    var pr = document.getElementById('printReport');
+    if (pr) pr.onclick = function () { window.print(); };
     E.$$('[data-mark]', view).forEach(function (b) {
       b.onclick = function () { markAttempt(b.getAttribute('data-mark'), qs, names, ex); };
     });
