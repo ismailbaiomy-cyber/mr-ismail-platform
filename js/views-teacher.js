@@ -690,11 +690,13 @@ window.EduTeacher = (function () {
         : `<div class="empty">لا يوجد طلاب في هذا الفصل.</div>`}
         </div>
       </div>
+      <div id="lessonLib" style="margin-top:16px"></div>
       <div class="row" style="margin-top:18px">
         <a class="btn ghost" href="#/class/${l.class_id}">← رجوع للفصل</a>
         <button class="btn danger" id="delLesson">حذف الحصة</button>
       </div>`;
 
+    if (window.EduLib) window.EduLib.render(document.getElementById('lessonLib'), l.class_id, true, l.id);
     document.getElementById('copyLink').onclick = function () { E.copy(E.links.lessonLink(l.join_code), 'تم نسخ الرابط'); };
     document.getElementById('waBtn').onclick = function () { shareLessonWhatsApp(l, c); };
     document.getElementById('delLesson').onclick = async function () {

@@ -43,8 +43,10 @@ window.EduLib = (function () {
     return Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
   }
 
-  async function list(classId) {
-    var r = await sb().from('edu_materials').select('*').eq('class_id', classId).order('created_at', { ascending: false });
+  async function list(classId, lessonId) {
+    var q = sb().from('edu_materials').select('*').eq('class_id', classId);
+    if (lessonId) q = q.eq('lesson_id', lessonId);
+    var r = await q.order('created_at', { ascending: false });
     if (r.error) throw r.error;
     return r.data || [];
   }
@@ -122,10 +124,10 @@ window.EduLib = (function () {
     })();
   }
 
-  function html(rows, canEdit) {
+  function html(rows, canEdit, lessonMode) {
     return `<div class="card" id="libCard">
       <div class="card-head">
-        <h3 style="margin:0">ملفات ومذكرات الفصل (${rows.length})</h3>
+        <h3 style="margin:0">${lessonMode ? 'ملفات هذه الحصة' : 'ملفات ومذكرات الفصل'} (${rows.length})</h3>
         ${canEdit ? `<label class="btn sm gold" style="cursor:pointer">
             + رفع ملفات
             <input type="file" id="libInput" multiple style="display:none">
@@ -151,7 +153,8 @@ window.EduLib = (function () {
     </div>`;
   }
 
-  function bind(box, classId, canEdit, reload) {
+  function bind(box, classId, canEdit, reload, lessonId) {
+    var key = classId + (lessonId ? '|' + lessonId : '');
     var input = document.getElementById('libInput');
     if (input) {
       input.onchange = async function () {
@@ -178,7 +181,7 @@ window.EduLib = (function () {
               if (ptext) ptext.textContent = 'جارٍ رفع ' + label + ' — ' + pct + '%';
             });
             var ins = await sb().from('edu_materials').insert({
-              class_id: classId, title: f.name, path: path, mime: f.type || null,
+              class_id: classId, lesson_id: lessonId || null, title: f.name, path: path, mime: f.type || null,
               size_bytes: f.size, uploaded_by: E.state.profile.id
             });
             if (ins.error) {
@@ -207,7 +210,7 @@ window.EduLib = (function () {
     E.$$('[data-open]', box).forEach(function (b) {
       b.onclick = function () {
         var id = b.getAttribute('data-open');
-        var m = (ROWS[classId] || []).filter(function (x) { return x.id === id; })[0];
+        var m = (ROWS[key] || []).filter(function (x) { return x.id === id; })[0];
         if (m) previewModal(m);
       };
     });
@@ -215,7 +218,7 @@ window.EduLib = (function () {
     E.$$('[data-del]', box).forEach(function (b) {
       b.onclick = async function () {
         var id = b.getAttribute('data-del');
-        var m = (ROWS[classId] || []).filter(function (x) { return x.id === id; })[0];
+        var m = (ROWS[key] || []).filter(function (x) { return x.id === id; })[0];
         if (!m) return;
         var ok = await E.confirm('حذف الملف', 'سيُحذف «' + m.title + '» من الفصل نهائيًا.', 'حذف');
         if (!ok) return;
@@ -228,16 +231,17 @@ window.EduLib = (function () {
     });
   }
 
-  async function render(box, classId, canEdit) {
+  async function render(box, classId, canEdit, lessonId) {
+    var key = classId + (lessonId ? '|' + lessonId : '');
     box.innerHTML = '<div class="card"><div class="loading"><span class="spinner"></span> جارٍ تحميل الملفات…</div></div>';
     var rows;
-    try { rows = await list(classId); } catch (e) {
+    try { rows = await list(classId, lessonId); } catch (e) {
       box.innerHTML = '<div class="card"><p class="err-text">' + E.esc(err(e)) + '</p></div>';
       return;
     }
-    ROWS[classId] = rows;
-    box.innerHTML = html(rows, canEdit);
-    bind(box, classId, canEdit, function () { render(box, classId, canEdit); });
+    ROWS[key] = rows;
+    box.innerHTML = html(rows, canEdit, !!lessonId);
+    bind(box, classId, canEdit, function () { render(box, classId, canEdit, lessonId); }, lessonId);
   }
 
   return { render: render, list: list };

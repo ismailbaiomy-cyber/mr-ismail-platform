@@ -146,7 +146,9 @@ window.EduStudent = (function () {
           داخل الحصة: تسمع المعلم، وتكتب في الدردشة، وترفع يدك لطلب الكلام — والميكروفون يُفتح بإذن المعلم.
           اسمح للمتصفح باستخدام الميكروفون عند الطلب.
         </div>
-      </div>`;
+      </div>
+      <div id="lessonLib" style="margin-top:16px"></div>`;
+    if (window.EduLib) window.EduLib.render(document.getElementById('lessonLib'), l.class_id, false, l.id);
   }
 
 
