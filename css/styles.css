@@ -431,3 +431,6 @@ html[data-theme="dark"] .feat-go{color:var(--gold-soft)}
   .stat .v{font-size:1.55rem}
   .stat .i{font-size:1.15rem}
 }
+
+/* key/value rows stack on phones so long values get the full width */
+@media (max-width:560px){ .kv{grid-template-columns:1fr; gap:2px} .kv .k{margin-top:8px} }
