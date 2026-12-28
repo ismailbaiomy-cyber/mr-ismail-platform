@@ -6,7 +6,7 @@ window.EduExams = (function () {
   var sb = E.sb;
   // a query that fails (offline, permission, timeout) must surface as an error,
   // never as an empty list - an empty list reads to the student as "no results".
-  async function rows(qb) { var r = await qb; if (r && r.error) throw r.error; return (r && r.data) || []; }
+  async function qrows(qb) { var r = await qb; if (r && r.error) throw r.error; return (r && r.data) || []; }
 
   var TYPES = {
     mcq: 'اختيار من متعدد',
@@ -110,7 +110,7 @@ window.EduExams = (function () {
   async function examEditor(view, examId) {
     var ex = (await sb.from('edu_exams').select('*').eq('id', examId).maybeSingle()).data;
     if (!ex) { view.innerHTML = '<div class="card">الاختبار غير موجود.</div>'; return; }
-    var qs = await rows(sb.from('edu_questions').select('*').eq('exam_id', examId).order('position'));
+    var qs = await qrows(sb.from('edu_questions').select('*').eq('exam_id', examId).order('position'));
     var total = qs.reduce(function (a, q) { return a + Number(q.marks); }, 0);
 
     view.innerHTML = head(ex.title, (ex.kind === 'exam' ? 'اختبار' : 'واجب') + ' • ' + ex.duration_min + ' دقيقة • ' + qs.length + ' سؤال • ' + total + ' درجة',
@@ -375,14 +375,14 @@ window.EduExams = (function () {
 
   async function results(view, examId) {
     var ex = (await sb.from('edu_exams').select('*').eq('id', examId).maybeSingle()).data;
-    var qs = await rows(sb.from('edu_questions').select('*').eq('exam_id', examId).order('position'));
-    var at = await rows(sb.from('edu_attempts').select('*').eq('exam_id', examId).order('started_at'));
+    var qs = await qrows(sb.from('edu_questions').select('*').eq('exam_id', examId).order('position'));
+    var at = await qrows(sb.from('edu_attempts').select('*').eq('exam_id', examId).order('started_at'));
     var ids = at.map(function (a) { return a.student_id; });
-    var prof = ids.length ? await rows(sb.from('edu_profiles').select('id,full_name,phone').in('id', ids)) : [];
+    var prof = ids.length ? await qrows(sb.from('edu_profiles').select('id,full_name,phone').in('id', ids)) : [];
     var names = {}, phones = {};
     prof.forEach(function (p) { names[p.id] = p.full_name; phones[p.id] = p.phone; });
     var max = qs.reduce(function (a, q) { return a + Number(q.marks); }, 0);
-    var ansAll = at.length ? await rows(sb.from('edu_answers').select('*').in('attempt_id', at.map(function (a) { return a.id; }))) : [];
+    var ansAll = at.length ? await qrows(sb.from('edu_answers').select('*').in('attempt_id', at.map(function (a) { return a.id; }))) : [];
 
     // ---- per-attempt percentages
     var done = at.filter(function (a) { return a.score != null; });
@@ -496,7 +496,7 @@ window.EduExams = (function () {
 
   async function markAttempt(attemptId, qs, names, ex) {
     var a = (await sb.from('edu_attempts').select('*').eq('id', attemptId).maybeSingle()).data;
-    var ans = await rows(sb.from('edu_answers').select('*').eq('attempt_id', attemptId));
+    var ans = await qrows(sb.from('edu_answers').select('*').eq('attempt_id', attemptId));
     var byQ = {}; ans.forEach(function (x) { byQ[x.question_id] = x; });
     var body = qs.map(function (q, i) {
       var x = byQ[q.id] || {};
@@ -580,7 +580,7 @@ window.EduExams = (function () {
     var r = await sb.from('edu_exams').select('*').eq('status', 'published').order('created_at', { ascending: false });
     if (r.error) throw r.error;
     var exams = r.data || [];
-    var att = await rows(sb.from('edu_attempts').select('*').eq('student_id', E.state.profile.id));
+    var att = await qrows(sb.from('edu_attempts').select('*').eq('student_id', E.state.profile.id));
     var byExam = {}; att.forEach(function (a) { (byExam[a.exam_id] = byExam[a.exam_id] || []).push(a); });
     var classes = await E.db.myClasses();
     var cname = {}; classes.forEach(function (c) { cname[c.id] = c.name; });
@@ -615,11 +615,11 @@ window.EduExams = (function () {
     if (st.error) { view.innerHTML = '<div class="card"><h3>لا يمكن بدء الاختبار</h3><p class="err-text">' + E.esc(err(st.error)) + '</p><a class="btn ghost" href="#/exams">رجوع</a></div>'; return; }
     var attemptId = st.data.attempt_id;
     var orderIds = st.data.order_ids || [];
-    var qsAll = await rows(sb.from('edu_questions').select('*').eq('exam_id', examId));
+    var qsAll = await qrows(sb.from('edu_questions').select('*').eq('exam_id', examId));
     var byId = {}; qsAll.forEach(function (q) { byId[q.id] = q; });
     var qs = orderIds.map(function (id) { return byId[id]; }).filter(Boolean);
     if (!qs.length) qs = qsAll;
-    var saved = await rows(sb.from('edu_answers').select('*').eq('attempt_id', attemptId));
+    var saved = await qrows(sb.from('edu_answers').select('*').eq('attempt_id', attemptId));
     var ansBy = {}; saved.forEach(function (a) { ansBy[a.question_id] = a.answer; });
 
     var endsAt = st.data.expires_at ? new Date(st.data.expires_at).getTime() : Date.now() + ex.duration_min * 60000;
@@ -796,8 +796,8 @@ window.EduExams = (function () {
     var a = (await sb.from('edu_attempts').select('*').eq('id', attemptId).maybeSingle()).data;
     if (!a) { view.innerHTML = '<div class="card">لا نتيجة.</div>'; return; }
     var ex = (await sb.from('edu_exams').select('*').eq('id', a.exam_id).maybeSingle()).data;
-    var qs = await rows(sb.from('edu_questions').select('*').eq('exam_id', a.exam_id).order('position'));
-    var ans = await rows(sb.from('edu_answers').select('*').eq('attempt_id', attemptId));
+    var qs = await qrows(sb.from('edu_questions').select('*').eq('exam_id', a.exam_id).order('position'));
+    var ans = await qrows(sb.from('edu_answers').select('*').eq('attempt_id', attemptId));
     var byQ = {}; ans.forEach(function (x) { byQ[x.question_id] = x; });
     var pct = a.max_score ? Math.round((a.score || 0) / a.max_score * 100) : 0;
 
@@ -836,8 +836,8 @@ window.EduExams = (function () {
     var cid = classes.filter(function (c) { return c.id === sel; })[0] || classes[0];
     if (!cid) { view.innerHTML = '<div class="card">لا توجد فصول.</div>'; return; }
     var students = await E.db.classMembers(cid.id);
-    var exams = await rows(sb.from('edu_exams').select('*').eq('class_id', cid.id).eq('status', 'published'));
-    var atts = await rows(sb.from('edu_attempts').select('*').in('exam_id', exams.map(function (e) { return e.id; }).concat(['00000000-0000-0000-0000-000000000000'])));
+    var exams = await qrows(sb.from('edu_exams').select('*').eq('class_id', cid.id).eq('status', 'published'));
+    var atts = await qrows(sb.from('edu_attempts').select('*').in('exam_id', exams.map(function (e) { return e.id; }).concat(['00000000-0000-0000-0000-000000000000'])));
     var best = {};
     atts.forEach(function (a) {
       var k = a.student_id + '|' + a.exam_id;
@@ -894,9 +894,9 @@ window.EduExams = (function () {
   }
 
   async function studentGrades(view) {
-    var att = await rows(sb.from('edu_attempts').select('*').eq('student_id', E.state.profile.id));
+    var att = await qrows(sb.from('edu_attempts').select('*').eq('student_id', E.state.profile.id));
     var exIds = att.map(function (a) { return a.exam_id; });
-    var exams = exIds.length ? await rows(sb.from('edu_exams').select('*').in('id', exIds)) : [];
+    var exams = exIds.length ? await qrows(sb.from('edu_exams').select('*').in('id', exIds)) : [];
     var byId = {}; exams.forEach(function (x) { byId[x.id] = x; });
     var done = att.filter(function (a) { return a.score != null; });
     var total = done.reduce(function (s, a) { return s + Number(a.score); }, 0);
