@@ -189,7 +189,7 @@
         else if (page === 'class') await window.EduTeacher.classDetail(view, parts[1]);
         else if (page === 'lessons') await window.EduTeacher.lessons(view);
         else if (page === 'students') await window.EduTeacher.students(view);
-        else if (page === 'lesson') await window.EduTeacher.lessonDetail(view, parts[1]);
+        else if (page === 'lesson') await window.EduTeacher.lessonDetail(view, parts[1], parts[2]);
         else if (page === 'room') await window.EduRoom.open(view, parts[1]);
         else if (page === 'exams') await window.EduExams.teacherExams(view, parts[1]);
         else if (page === 'exam') await window.EduExams.examEditor(view, parts[1]);

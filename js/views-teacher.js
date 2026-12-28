@@ -701,7 +701,9 @@ window.EduTeacher = (function () {
     };
   }
 
-  async function lessonDetail(view, id) {
+  async function lessonDetail(view, id, codeArg) {
+    // a student link (#/lesson/code/XYZ) opened by the teacher: use the code part
+    if (id === 'code') id = codeArg;
     // the hash may carry a lesson code instead of an id (a link someone typed or shared)
     if (id && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
       var byCode = await db.getLessonByCode(String(id).toUpperCase());
