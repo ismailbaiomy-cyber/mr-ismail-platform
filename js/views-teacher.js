@@ -155,6 +155,13 @@ window.EduTeacher = (function () {
 
   /* ==================== CLASS DETAIL ==================== */
   async function classDetail(view, id, tab) {
+    if (id && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+      var byCode = await db.getClassByCode(id);
+      if (byCode) { location.replace('#/class/' + byCode.id); return; }
+      view.innerHTML = '<div class="card"><h3>الفصل غير موجود</h3><p>الكود غير صحيح أو الفصل مش من فصولك.</p>' +
+        '<a class="btn ghost" href="#/classes">← كل الفصول</a></div>';
+      return;
+    }
     var c = await db.getClass(id);
     if (!c) { view.innerHTML = '<div class="card">الفصل غير موجود.</div>'; return; }
     var members = await db.classMembers(id);

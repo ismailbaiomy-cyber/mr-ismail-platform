@@ -73,6 +73,11 @@ window.EduRoom = (function () {
     if (R) { try { teardown(); } catch (e) {} }
     R = null;
     var me = E.state.profile;
+    if (lessonId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(lessonId)) {
+      var byCode = await db.getLessonByCode(String(lessonId).toUpperCase());
+      if (byCode) { location.replace('#/room/' + byCode.id); return; }
+      view.innerHTML = '<div class="card">الحصة غير موجودة. راجع رابط الحصة مع المعلم.</div>'; return;
+    }
     var lesson = await db.getLesson(lessonId);
     if (!lesson) { view.innerHTML = '<div class="card">الحصة غير موجودة.</div>'; return; }
     var cls = await db.getClass(lesson.class_id);

@@ -229,6 +229,11 @@ window.Edu = (function () {
     if (r.error) throw r.error;
     return r.data;
   }
+  async function getClassByCode(code) {
+    var r = await sb.from('edu_classes').select('*').eq('join_code', String(code || '').toUpperCase()).maybeSingle();
+    if (r.error) throw r.error;
+    return r.data;
+  }
   async function updateClass(id, patch) {
     var r = await sb.from('edu_classes').update(patch).eq('id', id).select().maybeSingle();
     if (r.error) throw r.error;
@@ -378,7 +383,7 @@ window.Edu = (function () {
     waShare: waShare, waTo: waTo, codeToEmail: codeToEmail, isEmail: isEmail,
     auth: { login: login, signup: signup, logout: logout, loadProfile: loadProfile, updateProfile: updateProfile, changePassword: changePassword, applyThemeStyle: applyThemeStyle, setThemeStyle: setThemeStyle },
     db: {
-      createClass: createClass, myClasses: myClasses, getClass: getClass, updateClass: updateClass,
+      createClass: createClass, myClasses: myClasses, getClass: getClass, getClassByCode: getClassByCode, updateClass: updateClass,
       deleteClass: deleteClass, classMembers: classMembers, addStudents: addStudents,
       resetStudentPassword: resetStudentPassword, setMemberStatus: setMemberStatus,
       removeMember: removeMember, joinClass: joinClass, allMyStudents: allMyStudents,

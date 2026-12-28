@@ -25,6 +25,8 @@
     if (m.indexOf('class_closed') > -1) return 'هذا الفصل مغلق حاليًا ولا يقبل طلابًا جدد.';
     if (m.indexOf('blocked_from_class') > -1) return 'تم منعك من الدخول لهذا الفصل. تواصل مع المعلم.';
     if (m.indexOf('not_your_class') > -1) return 'هذا الفصل ليس من فصولك.';
+    if (m.indexOf('invalid input syntax for type uuid') > -1) return 'الرابط غير صحيح. ارجع للصفحة من القائمة وحاول مرة أخرى.';
+    if (m.indexOf('permission denied') > -1 || m.indexOf('row-level security') > -1) return 'مالكش صلاحية للعملية دي.';
     if (m.indexOf('Failed to fetch') > -1 || m.indexOf('NetworkError') > -1) return 'تعذّر الاتصال بالخادم. راجع الإنترنت وحاول مرة أخرى.';
     return m || 'حدث خطأ غير متوقع.';
   }
