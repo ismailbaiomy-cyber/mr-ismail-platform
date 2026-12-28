@@ -21,8 +21,8 @@ window.EduLib = (function () {
     if (/^image\//.test(mime) || /\.(png|jpe?g|webp|gif)$/.test(n)) return '🖼️';
     if (/^video\//.test(mime) || /\.(mp4|mov|webm)$/.test(n)) return '🎬';
     if (/^audio\//.test(mime) || /\.(mp3|m4a|ogg)$/.test(n)) return '🎧';
-    if (/sheet|excel|\.(xlsx?|csv)$/.test(mime + n)) return '📊';
-    if (/word|\.docx?$/.test(mime + n)) return '📄';
+    if (/\.(xlsx?|csv)$/.test(n) || /spreadsheet|excel/.test(mime)) return '📊';
+    if (/\.docx?$/.test(n) || /wordprocessing/.test(mime)) return '📄';
     return '📎';
   }
   function safeName(name) {
