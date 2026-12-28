@@ -695,6 +695,14 @@ window.EduTeacher = (function () {
   }
 
   async function lessonDetail(view, id) {
+    // the hash may carry a lesson code instead of an id (a link someone typed or shared)
+    if (id && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+      var byCode = await db.getLessonByCode(String(id).toUpperCase());
+      if (byCode) { location.replace('#/lesson/' + byCode.id); return; }
+      view.innerHTML = '<div class="card"><h3>الحصة غير موجودة</h3><p>الكود غير صحيح أو الحصة مش من حصصك.</p>' +
+        '<a class="btn ghost" href="#/lessons">← كل الحصص</a></div>';
+      return;
+    }
     var l = await db.getLesson(id);
     if (!l) { view.innerHTML = '<div class="card">الحصة غير موجودة.</div>'; return; }
     var c = await db.getClass(l.class_id);

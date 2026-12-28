@@ -124,6 +124,8 @@ window.EduStudent = (function () {
           '<a class="btn ghost" href="#/join">الانضمام بكود الفصل</a></div>';
         return;
       }
+    } else if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(idOrCode || '')) {
+      l = await db.getLessonByCode(String(idOrCode || '').toUpperCase());
     } else {
       l = await db.getLesson(idOrCode);
     }
