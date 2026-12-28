@@ -140,6 +140,7 @@ window.EduStudent = (function () {
         ${l.notes ? `<p>${E.esc(l.notes)}</p>` : ''}
         <div class="row" style="margin-top:6px">
           <a class="btn gold" href="#/room/${l.id}">دخول الحصة</a>
+          ${l.recording_url ? `<a class="btn" href="${E.esc(l.recording_url)}" target="_blank" rel="noopener">🎥 مشاهدة تسجيل الحصة</a>` : ''}
           <a class="btn ghost" href="#/class/${l.class_id}">← رجوع للفصل</a>
         </div>
         <div class="note-box" style="margin-top:14px">

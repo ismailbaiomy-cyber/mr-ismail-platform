@@ -640,6 +640,60 @@ window.EduTeacher = (function () {
   }
 
   /* ==================== LESSON DETAIL ==================== */
+  function isVideoLink(url) {
+    return /youtu\.?be|youtube\.com|vimeo\.com|drive\.google\.com/i.test(String(url || ''));
+  }
+
+  function renderRecording(l) {
+    var box = document.getElementById('recBody');
+    if (!box) return;
+    if (l.recording_url) {
+      box.innerHTML = `<div class="lib-row">
+        <span class="lib-ico">🎥</span>
+        <span class="lib-main"><strong>تسجيل متاح للطلاب</strong>
+          <span class="small muted" style="word-break:break-all">${E.esc(l.recording_url)}</span></span>
+        <span class="lib-actions">
+          <a class="btn sm" href="${E.esc(l.recording_url)}" target="_blank" rel="noopener">مشاهدة</a>
+          <button class="btn sm ghost" id="recEdit">تغيير</button>
+          <button class="btn sm ghost" id="recDel">إزالة</button>
+        </span>
+      </div>
+      <div class="hint">الطلاب في الفصل بيشوفوا الزر ده في صفحة الحصة.</div>`;
+    } else {
+      box.innerHTML = `<div class="hint">لو سجّلت الحصة (أو رفعتها على يوتيوب/درايف)، ضيف الرابط هنا — الطالب اللي غاب هيلاقيه في صفحة الحصة.</div>
+        <button class="btn sm gold" id="recEdit" style="margin-top:10px">+ إضافة رابط التسجيل</button>`;
+    }
+    var edit = document.getElementById('recEdit');
+    if (edit) edit.onclick = function () {
+      E.modal({
+        title: l.recording_url ? 'تغيير رابط التسجيل' : 'إضافة رابط التسجيل',
+        body: `<div class="field"><label>رابط التسجيل</label>
+            <input class="input" id="recUrl" dir="ltr" placeholder="https://youtu.be/..." value="${E.esc(l.recording_url || '')}"></div>
+          <div class="hint">يوتيوب أو درايف أو أي رابط فيديو.</div>
+          <div class="err-text" id="recErr"></div>`,
+        actions: [{
+          label: 'حفظ', cls: 'gold', keepOpen: true, onClick: async function (close, box2) {
+            var url = box2.querySelector('#recUrl').value.trim();
+            if (!/^https?:\/\//i.test(url)) { box2.querySelector('#recErr').textContent = 'اكتب رابطًا يبدأ بـ http أو https'; return false; }
+            var r = await E.sb.from('edu_lessons').update({ recording_url: url }).eq('id', l.id);
+            if (r.error) { box2.querySelector('#recErr').textContent = r.error.message; return false; }
+            l.recording_url = url;
+            close(); E.toast('تم حفظ رابط التسجيل', 'ok'); renderRecording(l);
+          }
+        }, { label: 'إلغاء', cls: 'ghost' }]
+      });
+    };
+    var del = document.getElementById('recDel');
+    if (del) del.onclick = async function () {
+      var ok = await E.confirm('إزالة رابط التسجيل', 'الطلاب مش هيشوفوا التسجيل تاني.', 'إزالة');
+      if (!ok) return;
+      var r = await E.sb.from('edu_lessons').update({ recording_url: null }).eq('id', l.id);
+      if (r.error) { E.toast(r.error.message, 'bad'); return; }
+      l.recording_url = null;
+      E.toast('تمت الإزالة', 'ok'); renderRecording(l);
+    };
+  }
+
   async function lessonDetail(view, id) {
     var l = await db.getLesson(id);
     if (!l) { view.innerHTML = '<div class="card">الحصة غير موجودة.</div>'; return; }
@@ -690,12 +744,17 @@ window.EduTeacher = (function () {
         : `<div class="empty">لا يوجد طلاب في هذا الفصل.</div>`}
         </div>
       </div>
+      <div class="card" style="margin-top:16px" id="recCard">
+        <div class="card-head"><h3 style="margin:0">تسجيل الحصة</h3></div>
+        <div id="recBody"></div>
+      </div>
       <div id="lessonLib" style="margin-top:16px"></div>
       <div class="row" style="margin-top:18px">
         <a class="btn ghost" href="#/class/${l.class_id}">← رجوع للفصل</a>
         <button class="btn danger" id="delLesson">حذف الحصة</button>
       </div>`;
 
+    renderRecording(l);
     if (window.EduLib) window.EduLib.render(document.getElementById('lessonLib'), l.class_id, true, l.id);
     document.getElementById('copyLink').onclick = function () { E.copy(E.links.lessonLink(l.join_code), 'تم نسخ الرابط'); };
     document.getElementById('waBtn').onclick = function () { shareLessonWhatsApp(l, c); };
