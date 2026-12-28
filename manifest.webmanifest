@@ -1,0 +1,21 @@
+{
+  "name": "منصة مستر إسماعيل بيومي التعليمية",
+  "short_name": "منصة إسماعيل",
+  "description": "فصول دراسية، حصص مباشرة، سبورة تفاعلية، اختبارات ودرجات — مستر إسماعيل بيومي، معلم خبير لغة إنجليزية.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "app.html?src=pwa#/login",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0e2344",
+  "theme_color": "#0e2344",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "دخول الطالب", "url": "app.html?src=pwa#/login", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
