@@ -728,7 +728,9 @@ window.EduTeacher = (function () {
           <div class="card-head"><h3>الدعوة والدخول</h3></div>
           <div class="kv" style="margin-bottom:12px">
             <div class="k">كود الحصة</div><div><span class="code-pill">${E.esc(l.join_code)}</span></div>
-            <div class="k">رابط الدخول</div><div style="word-break:break-all" class="small">${E.esc(E.links.lessonLink(l.join_code))}</div>
+            <div class="k">رابط الدخول</div>
+              <div class="small link-short" dir="ltr" title="${E.esc(E.links.lessonLink(l.join_code))}">app.html#/lesson/code/${E.esc(l.join_code)}</div>
+              <div class="small muted">الرابط الكامل بيتنسخ بزر «نسخ الرابط»</div>
           </div>
           <div class="row">
             <a class="btn sm gold" href="#/room/${l.id}">بدء الحصة الآن</a>
