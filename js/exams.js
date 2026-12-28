@@ -740,14 +740,20 @@ window.EduExams = (function () {
       if (best[k] == null || a.score > best[k]) best[k] = a.score;
     });
 
+    // full marks come from a submitted attempt (the exam row has no max_score column)
+    var exMax = {};
+    atts.forEach(function (a) {
+      if (a.max_score != null && exMax[a.exam_id] == null) exMax[a.exam_id] = Number(a.max_score);
+    });
     var rows = students.filter(function (s) { return s.status === 'active'; }).map(function (s) {
       var total = 0, max = 0, count = 0;
       exams.forEach(function (x) {
         var sc = best[s.id + '|' + x.id];
-        if (sc != null) { total += sc; max += 1; count++; }
+        if (sc != null) { total += sc; max += Number(exMax[x.id] || 0); count++; }
       });
-      return { id: s.id, name: s.full_name, phone: s.phone, total: total, count: count, avg: count ? total / count : null };
-    }).sort(function (a, b) { return (b.avg || -1) - (a.avg || -1); });
+      return { id: s.id, name: s.full_name, phone: s.phone, total: total, max: max, count: count,
+               pct: max ? Math.round(total / max * 100) : null };
+    }).sort(function (a, b) { return (b.pct || -1) - (a.pct || -1); });
 
     view.innerHTML = head('الدرجات والتقارير', cid.name + ' • ' + exams.length + ' اختبار منشور',
       `<select class="input" id="gradeClass" style="max-width:240px">${classes.map(function (c) {
@@ -755,21 +761,22 @@ window.EduExams = (function () {
        <button class="btn ghost" id="exportCsv">تصدير Excel/CSV</button>
        <button class="btn ghost" id="printGrades">طباعة / PDF</button>`) +
       `<div class="table-wrap"><table>
-        <thead><tr><th>#</th><th>الطالب</th><th>اختبارات مسلّمة</th><th>مجموع الدرجات</th><th>المتوسط</th></tr></thead>
+        <thead><tr><th>#</th><th>الطالب</th><th>اختبارات مسلّمة</th><th>مجموع الدرجات</th><th>النسبة</th></tr></thead>
         <tbody>${rows.map(function (r, i) {
           return `<tr><td>${i + 1}</td><td><strong>${E.esc(r.name)}</strong></td>
-            <td>${r.count}</td><td>${r.total}</td><td>${r.avg != null ? r.avg.toFixed(1) : '—'}</td></tr>`;
+            <td>${r.count} من ${exams.length}</td><td>${r.total} / ${r.max}</td>
+            <td><strong>${r.pct != null ? r.pct + '%' : '—'}</strong></td></tr>`;
         }).join('')}</tbody></table></div>
-      <div class="note-box" style="margin-top:12px">المتوسط هنا لمجموع درجات الاختبارات المنشورة. تقارير كل اختبار على حدة من زر «النتائج» داخل الاختبار.</div>`;
+      <div class="note-box" style="margin-top:12px">النسبة محسوبة من درجات الاختبارات المنشورة التي سلّمها الطالب. تفاصيل كل اختبار من زر «النتائج» داخل الاختبار.</div>`;
 
     document.getElementById('gradeClass').onchange = function (e) {
       view.setAttribute('data-class', e.target.value);
       window.EduApp.route();
     };
     document.getElementById('exportCsv').onclick = function () {
-      var lines = ['الطالب,عدد الاختبارات,المجموع,المتوسط'];
+      var lines = ['الطالب,الاختبارات المسلمة,عدد الاختبارات المنشورة,المجموع,من,النسبة%'];
       rows.forEach(function (r) {
-        lines.push('"' + r.name.replace(/"/g, '""') + '",' + r.count + ',' + r.total + ',' + (r.avg != null ? r.avg.toFixed(1) : ''));
+        lines.push('"' + r.name.replace(/"/g, '""') + '",' + r.count + ',' + exams.length + ',' + r.total + ',' + r.max + ',' + (r.pct != null ? r.pct : ''));
       });
       var blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
       var a = document.createElement('a');
