@@ -146,10 +146,17 @@
   }
 
   function markActive(hash) {
+    var act = null;
     E.$$('#side a').forEach(function (a) {
       var h = a.getAttribute('data-nav');
-      a.classList.toggle('active', hash === h || (h !== '#/dashboard' && h !== '#/home' && hash.indexOf(h) === 0));
+      var on = hash === h || (h !== '#/dashboard' && h !== '#/home' && hash.indexOf(h) === 0);
+      a.classList.toggle('active', on);
+      if (on) act = a;
     });
+    // on phones the bar scrolls sideways; keep the current item in view
+    if (act && window.innerWidth <= 900) {
+      try { act.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) { act.scrollIntoView(false); }
+    }
   }
 
   function loading() { view.innerHTML = '<div class="loading"><span class="spinner"></span> جارٍ التحميل…</div>'; }
