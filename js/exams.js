@@ -23,6 +23,11 @@ window.EduExams = (function () {
 
   /* ================= TEACHER: exam list ================= */
   async function teacherExams(view, classId) {
+    if (!classId) {
+      var mine = await E.db.myClasses();
+      if (!mine || !mine.length) { view.innerHTML = head('الاختبارات','','') + '<div class="card"><div class="empty"><div class="big">📚</div><div>أنشئ فصلًا أولًا من صفحة الطلاب.</div></div></div>'; return; }
+      classId = mine[0].id;
+    }
     var cls = await E.db.getClass(classId);
     var r = await sb.from('edu_exams').select('*').eq('class_id', classId).order('created_at', { ascending: false });
     if (r.error) throw r.error;
