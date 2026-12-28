@@ -434,3 +434,15 @@ html[data-theme="dark"] .feat-go{color:var(--gold-soft)}
 
 /* key/value rows stack on phones so long values get the full width */
 @media (max-width:560px){ .kv{grid-template-columns:1fr; gap:2px} .kv .k{margin-top:8px} }
+
+/* phones: keep every whiteboard tool reachable without sideways scrolling */
+@media (max-width:560px){
+  .wb-bar{flex-wrap:wrap; overflow-x:visible; gap:6px}
+  .wb-group{flex:none; padding-inline-end:6px; border-inline-end:none}
+  .wb-btn{min-width:32px; height:32px; font-size:.9rem; padding:0 6px}
+  .wb-dot{width:22px; height:22px}
+  .wb-size{width:56px}
+  .room-top{flex-wrap:wrap}
+  .room-top .row{gap:6px}
+  .room-top .btn.sm{padding:6px 8px; font-size:.78rem}
+}
