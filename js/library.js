@@ -1,5 +1,6 @@
 /* library.js — ملفات ومذكرات الفصل (Supabase Storage + edu_materials) */
 window.EduLib = (function () {
+  var E = window.Edu;
   // app.js loads after this file, so the client is resolved on first use
   var sbCache = null;
   function sb() { if (!sbCache) sbCache = window.Edu.sb; return sbCache; }
