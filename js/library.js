@@ -5,6 +5,7 @@ window.EduLib = (function () {
   var sbCache = null;
   function sb() { if (!sbCache) sbCache = window.Edu.sb; return sbCache; }
   var BUCKET = 'edu-files';
+  var ROWS = {};   // classId -> last loaded rows, used by the open/delete handlers
   var MAX_MB = 50;
 
   function err(e) { return (e && (e.message || e.error_description)) || 'حدث خطأ'; }
@@ -70,9 +71,6 @@ window.EduLib = (function () {
     function find(id) {
       return (rows || []).filter(function (m) { return m.id === id; })[0];
     }
-    window.__libRows = window.__libRows || {};
-    window.__libRows[classId] = window.__libRows[classId] || [];
-
     var input = document.getElementById('libInput');
     if (input) {
       input.onchange = async function () {
@@ -111,7 +109,7 @@ window.EduLib = (function () {
     E.$$('[data-open]', box).forEach(function (b) {
       b.onclick = async function () {
         var id = b.getAttribute('data-open');
-        var m = (window.__libRows[classId] || []).filter(function (x) { return x.id === id; })[0];
+        var m = (ROWS[classId] || []).filter(function (x) { return x.id === id; })[0];
         if (!m) return;
         b.disabled = true;
         try {
@@ -127,7 +125,7 @@ window.EduLib = (function () {
     E.$$('[data-del]', box).forEach(function (b) {
       b.onclick = async function () {
         var id = b.getAttribute('data-del');
-        var m = (window.__libRows[classId] || []).filter(function (x) { return x.id === id; })[0];
+        var m = (ROWS[classId] || []).filter(function (x) { return x.id === id; })[0];
         if (!m) return;
         var ok = await E.confirm('حذف الملف', 'سيُحذف «' + m.title + '» من الفصل نهائيًا.', 'حذف');
         if (!ok) return;
@@ -147,7 +145,7 @@ window.EduLib = (function () {
       box.innerHTML = '<div class="card"><p class="err-text">' + E.esc(err(e)) + '</p></div>';
       return;
     }
-    window.__libRows[classId] = rows;
+    ROWS[classId] = rows;
     box.innerHTML = html(rows, canEdit);
     bind(box, classId, canEdit, function () { render(box, classId, canEdit); });
   }
