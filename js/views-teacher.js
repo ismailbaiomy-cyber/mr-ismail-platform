@@ -180,6 +180,7 @@ window.EduTeacher = (function () {
       <div class="tabbar">
         <button data-tab="students" class="${tab === 'students' ? 'active' : ''}">الطلاب</button>
         <button data-tab="lessons" class="${tab === 'lessons' ? 'active' : ''}">الحصص</button>
+        <button data-tab="library" class="${tab === 'library' ? 'active' : ''}">المكتبة</button>
         <button data-tab="settings" class="${tab === 'settings' ? 'active' : ''}">إعدادات الفصل</button>
       </div>
       <div id="tabBody"></div>`;
@@ -198,6 +199,7 @@ window.EduTeacher = (function () {
     function renderTab(t) {
       if (t === 'students') return renderStudents(body, c, members);
       if (t === 'lessons') return renderLessons(body, c, lessons);
+      if (t === 'library') return window.EduLib.render(body, c.id, true);
       return renderClassSettings(body, c);
     }
     renderTab(tab);

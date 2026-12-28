@@ -109,7 +109,9 @@ window.EduStudent = (function () {
           }).join('')}</tbody></table></div>`
         : `<div class="empty"><div class="big">📅</div><div>لا توجد حصص في هذا الفصل بعد.</div></div>`}
       </div>
+      <div id="classLib" style="margin-top:16px"></div>
       <a class="btn ghost" style="margin-top:16px" href="#/home">← رجوع</a>`;
+    if (window.EduLib) window.EduLib.render(document.getElementById('classLib'), c.id, false);
   }
 
   async function lessonDetail(view, idOrCode, codeMaybe) {

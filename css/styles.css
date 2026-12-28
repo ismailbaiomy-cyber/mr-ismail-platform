@@ -399,3 +399,12 @@ html[data-theme="dark"] .feat-go{color:var(--gold-soft)}
   .a-actions .btn{flex:1}
   .q-row{align-items:flex-start}
 }
+
+/* ---------- class library ---------- */
+.lib-row{display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--line)}
+.lib-row:last-child{border-bottom:none}
+.lib-ico{font-size:1.5rem; line-height:1}
+.lib-main{display:flex; flex-direction:column; min-width:0; flex:1}
+.lib-main strong{overflow-wrap:anywhere}
+.lib-actions{display:flex; gap:6px; flex-shrink:0}
+@media (max-width:520px){ .lib-row{flex-wrap:wrap} .lib-actions{width:100%; justify-content:stretch} .lib-actions .btn{flex:1} }
