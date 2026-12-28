@@ -2,7 +2,7 @@
    sw.js — service worker for «منصة مستر إسماعيل بيومي التعليمية»
    يخزّن هيكل التطبيق حتى يفتح من الشاشة الرئيسية على شبكة ضعيفة.
    ============================================================ */
-var CACHE = 'edu-platform-v3';
+var CACHE = 'edu-platform-v4';
 
 var SHELL = [
   './',
@@ -59,9 +59,12 @@ self.addEventListener('fetch', function (event) {
   if (req.mode === 'navigate') {
     event.respondWith(
       fetch(req).then(function (res) {
-        var copy = res.clone();
-        caches.open(CACHE).then(function (c) { c.put(req, copy); });
-        return res;
+        if (res && res.ok) {
+          var copy = res.clone();
+          caches.open(CACHE).then(function (c) { c.put(req, copy); });
+          return res;
+        }
+        return caches.match('./app.html').then(function (hit) { return hit || res; });
       }).catch(function () {
         return caches.match(req).then(function (hit) {
           return hit || caches.match('./app.html') || caches.match('./index.html');
