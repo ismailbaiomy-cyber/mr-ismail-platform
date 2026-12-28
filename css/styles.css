@@ -408,3 +408,13 @@ html[data-theme="dark"] .feat-go{color:var(--gold-soft)}
 .lib-main strong{overflow-wrap:anywhere}
 .lib-actions{display:flex; gap:6px; flex-shrink:0}
 @media (max-width:520px){ .lib-row{flex-wrap:wrap} .lib-actions{width:100%; justify-content:stretch} .lib-actions .btn{flex:1} }
+
+/* ---------- library: progress + preview ---------- */
+.lib-prog{margin:0 0 12px}
+.lib-prog-bar{height:10px; background:var(--line); border-radius:999px; overflow:hidden}
+.lib-prog-bar > span{display:block; height:100%; width:0%; background:var(--gold); transition:width .15s ease}
+.prev-wrap{max-height:70vh; overflow:auto; text-align:center}
+.prev-img{max-width:100%; border-radius:10px}
+.prev-frame{width:100%; height:65vh; border:1px solid var(--line); border-radius:10px; background:#fff}
+.prev-video{width:100%; border-radius:10px}
+.prev-text{white-space:pre-wrap; text-align:start; background:var(--card-2); padding:12px; border-radius:10px; max-height:60vh; overflow:auto; font-size:.9rem}
