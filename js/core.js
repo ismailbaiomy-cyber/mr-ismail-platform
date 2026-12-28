@@ -240,7 +240,8 @@ window.Edu = (function () {
     return r.data;
   }
   async function deleteClass(id) {
-    var r = await sb.from('edu_classes').delete().eq('id', id);
+    // الحذف يمرّ من دالة بمعرّف صريح: لا حذف مباشر من الجداول بجلسة المستخدم
+    var r = await sb.rpc('edu_delete_class', { p_id: id });
     if (r.error) throw r.error;
   }
 
@@ -279,7 +280,7 @@ window.Edu = (function () {
     if (r.error) throw r.error;
   }
   async function removeMember(classId, studentId) {
-    var r = await sb.from('edu_class_students').delete().eq('class_id', classId).eq('student_id', studentId);
+    var r = await sb.rpc('edu_remove_student', { p_class_id: classId, p_student_id: studentId });
     if (r.error) throw r.error;
   }
   async function joinClass(code) {
@@ -333,7 +334,7 @@ window.Edu = (function () {
     return r.data;
   }
   async function deleteLesson(id) {
-    var r = await sb.from('edu_lessons').delete().eq('id', id);
+    var r = await sb.rpc('edu_delete_lesson', { p_id: id });
     if (r.error) throw r.error;
   }
 

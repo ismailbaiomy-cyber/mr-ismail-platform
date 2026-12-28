@@ -170,7 +170,7 @@ window.EduExams = (function () {
     document.getElementById('delExam').onclick = async function () {
       var ok = await E.confirm('حذف الاختبار', 'سيُحذف الاختبار وأسئلته وكل محاولات الطلاب فيه.', 'حذف');
       if (!ok) return;
-      var r = await sb.from('edu_exams').delete().eq('id', examId);
+      var r = await sb.rpc('edu_delete_exam', { p_id: examId });
       if (r.error) { E.toast(err(r.error), 'bad'); return; }
       location.hash = '#/exams/' + ex.class_id;
     };
@@ -178,7 +178,7 @@ window.EduExams = (function () {
       b.onclick = async function () {
         var ok = await E.confirm('حذف سؤال', 'سيُحذف هذا السؤال نهائيًا.', 'حذف');
         if (!ok) return;
-        await sb.from('edu_questions').delete().eq('id', b.getAttribute('data-del'));
+        await sb.rpc('edu_delete_question', { p_id: b.getAttribute('data-del') });
         window.EduApp.route();
       };
     });

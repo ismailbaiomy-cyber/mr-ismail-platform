@@ -223,7 +223,7 @@ window.EduLib = (function () {
         var ok = await E.confirm('حذف الملف', 'سيُحذف «' + m.title + '» من الفصل نهائيًا.', 'حذف');
         if (!ok) return;
         await sb().storage.from(BUCKET).remove([m.path]);
-        var r = await sb().from('edu_materials').delete().eq('id', id);
+        var r = await sb().rpc('edu_delete_material', { p_id: id });
         if (r.error) { E.toast(err(r.error), 'bad'); return; }
         E.toast('تم الحذف', 'ok');
         reload();
