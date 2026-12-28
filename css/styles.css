@@ -329,3 +329,13 @@ html[data-theme="dark"] .wb-status{color:var(--gold-soft)}
 .wb-stage canvas{position:absolute; inset:0; width:100%; height:100%; touch-action:none}
 #wbInk{cursor:crosshair}
 @media (max-width:900px){ .wb-bar{gap:6px} .wb-btn{min-width:30px; height:30px; padding:0 6px} }
+
+/* landing cards: real links vs clearly inactive */
+.feat{position:relative; color:inherit; text-decoration:none}
+.feat-link{cursor:pointer; transition:.15s}
+.feat-link:hover{transform:translateY(-2px); box-shadow:var(--shadow-lg); border-color:var(--gold-soft)}
+.feat-link:active{transform:none}
+.feat-go{margin-top:auto; padding-top:10px; font-size:.85rem; font-weight:800; color:var(--navy-3)}
+html[data-theme="dark"] .feat-go{color:var(--gold-soft)}
+.feat-soon{opacity:.62; cursor:default; background:var(--card-2); border-style:dashed; box-shadow:none}
+.feat-soon:hover{transform:none; box-shadow:none}

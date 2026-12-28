@@ -197,6 +197,16 @@
       var profile = await E.auth.loadProfile();
       if (!profile) { showAuth(location.hash.indexOf('signup') > -1 ? 'signup' : 'login'); return; }
       if (profile.theme) E.auth.applyThemeStyle(profile.theme);
+      var nextRoute = new URLSearchParams(location.search).get('next');
+      if (nextRoute) {
+        try {
+          var u = new URL(location.href);
+          u.searchParams.delete('next');
+          history.replaceState(null, '', u.toString());
+        } catch (e) {}
+        location.hash = '#/' + nextRoute;
+        return;
+      }
       renderShell(profile);
       if (!location.hash || location.hash === '#/' || location.hash === '#/login' || location.hash === '#/signup') {
         location.hash = profile.role === 'teacher' ? '#/dashboard' : '#/home';
