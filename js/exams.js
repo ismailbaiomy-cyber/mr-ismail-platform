@@ -418,7 +418,7 @@ window.EduExams = (function () {
     pcts.forEach(function (p) { bands[Math.min(9, Math.floor(p / 10))]++; });
     var bandMax = Math.max.apply(null, bands) || 1;
 
-    var stats = at.length ? `<div class="grid g4" style="gap:12px;margin-bottom:14px">
+    var stats = at.length ? `<div class="stat-grid">
         ${[['عدد المحاولات', at.length],
            ['متوسط النسبة', avg != null ? avg + '%' : '—'],
            ['أعلى نسبة', hi != null ? hi + '%' : '—'],
