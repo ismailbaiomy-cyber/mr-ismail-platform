@@ -1,6 +1,8 @@
 /* library.js — ملفات ومذكرات الفصل (Supabase Storage + edu_materials) */
 window.EduLib = (function () {
-  var sb = window.EduApp.sb;
+  // app.js loads after this file, so the client is resolved on first use
+  var sbCache = null;
+  function sb() { if (!sbCache) sbCache = window.EduApp.sb; return sbCache; }
   var BUCKET = 'edu-files';
   var MAX_MB = 50;
 
@@ -26,13 +28,13 @@ window.EduLib = (function () {
   }
 
   async function list(classId) {
-    var r = await sb.from('edu_materials').select('*').eq('class_id', classId).order('created_at', { ascending: false });
+    var r = await sb().from('edu_materials').select('*').eq('class_id', classId).order('created_at', { ascending: false });
     if (r.error) throw r.error;
     return r.data || [];
   }
 
   async function signedUrl(path) {
-    var r = await sb.storage.from(BUCKET).createSignedUrl(path, 3600);
+    var r = await sb().storage.from(BUCKET).createSignedUrl(path, 3600);
     if (r.error) throw r.error;
     return r.data.signedUrl;
   }
@@ -82,14 +84,14 @@ window.EduLib = (function () {
           var f = files[i];
           if (f.size > MAX_MB * 1048576) { failed.push(f.name + ' (أكبر من ' + MAX_MB + ' ميجا)'); continue; }
           var path = classId + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 7) + '-' + safeName(f.name);
-          var up = await sb.storage.from(BUCKET).upload(path, f, { cacheControl: '3600', upsert: false, contentType: f.type || 'application/octet-stream' });
+          var up = await sb().storage.from(BUCKET).upload(path, f, { cacheControl: '3600', upsert: false, contentType: f.type || 'application/octet-stream' });
           if (up.error) { failed.push(f.name + ' (' + err(up.error) + ')'); continue; }
-          var ins = await sb.from('edu_materials').insert({
+          var ins = await sb().from('edu_materials').insert({
             class_id: classId, title: f.name, path: path, mime: f.type || null,
             size_bytes: f.size, uploaded_by: E.state.profile.id
           });
           if (ins.error) {
-            await sb.storage.from(BUCKET).remove([path]);
+            await sb().storage.from(BUCKET).remove([path]);
             failed.push(f.name + ' (' + err(ins.error) + ')');
             continue;
           }
@@ -128,8 +130,8 @@ window.EduLib = (function () {
         if (!m) return;
         var ok = await E.confirm('حذف الملف', 'سيُحذف «' + m.title + '» من الفصل نهائيًا.', 'حذف');
         if (!ok) return;
-        await sb.storage.from(BUCKET).remove([m.path]);
-        var r = await sb.from('edu_materials').delete().eq('id', id);
+        await sb().storage.from(BUCKET).remove([m.path]);
+        var r = await sb().from('edu_materials').delete().eq('id', id);
         if (r.error) { E.toast(err(r.error), 'bad'); return; }
         E.toast('تم الحذف', 'ok');
         reload();
