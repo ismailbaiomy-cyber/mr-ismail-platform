@@ -197,7 +197,7 @@ window.EduWB = (function () {
         S.sel.x = Math.min(1 - S.sel.w, Math.max(0, p.x - S.drag.ox));
         S.sel.y = Math.min(1 - S.sel.h, Math.max(0, p.y - S.drag.oy));
       } else {
-        S.sel.w = Math.max(0.05, Math.min(1 - S.sel.x, S.drag.w0 + (p.x - S.drag.ox - S.drag.w0)));
+        S.sel.w = Math.max(0.05, Math.min(1 - S.sel.x, p.x - S.sel.x));
         S.sel.h = S.sel.w * (S.drag.h0 / S.drag.w0);
       }
       draw();
