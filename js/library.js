@@ -25,8 +25,12 @@ window.EduLib = (function () {
     if (/\.docx?$/.test(n) || /wordprocessing/.test(mime)) return '📄';
     return '📎';
   }
-  function safeName(name) {
-    return String(name || 'file').replace(/[^\w.\-\u0600-\u06FF]+/g, '_').slice(-80);
+  // Supabase Storage rejects non-ASCII object keys, so the stored name is ASCII-only;
+  // the original file name lives in edu_materials.title and is what people see.
+  function storageKey(name) {
+    var m = String(name || '').match(/\.([A-Za-z0-9]{1,8})$/);
+    var ext = m ? m[1].toLowerCase() : 'bin';
+    return Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
   }
 
   async function list(classId) {
@@ -82,7 +86,7 @@ window.EduLib = (function () {
         for (var i = 0; i < files.length; i++) {
           var f = files[i];
           if (f.size > MAX_MB * 1048576) { failed.push(f.name + ' (أكبر من ' + MAX_MB + ' ميجا)'); continue; }
-          var path = classId + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 7) + '-' + safeName(f.name);
+          var path = classId + '/' + storageKey(f.name);
           var up = await sb().storage.from(BUCKET).upload(path, f, { cacheControl: '3600', upsert: false, contentType: f.type || 'application/octet-stream' });
           if (up.error) { failed.push(f.name + ' (' + err(up.error) + ')'); continue; }
           var ins = await sb().from('edu_materials').insert({
