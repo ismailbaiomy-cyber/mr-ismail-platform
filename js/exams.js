@@ -539,12 +539,23 @@ window.EduExams = (function () {
     }
     timers.push(setInterval(tick, 1000)); tick();
 
+    // Saves are queued one after another: parallel RPCs could land out of order
+    // and overwrite a newer answer with an older one.
+    var saveChain = Promise.resolve();
     function save(qid, answer) {
       var st2 = document.getElementById('saveState');
       if (st2) st2.textContent = 'جارٍ الحفظ…';
-      sb.rpc('edu_exam_save', { p_attempt_id: attemptId, p_question_id: qid, p_answer: answer }).then(function (r) {
-        if (st2) st2.textContent = r.error ? 'تعذّر الحفظ: ' + err(r.error) : 'تم الحفظ ✓';
+      var copy = JSON.parse(JSON.stringify(answer || {}));
+      saveChain = saveChain.then(function () {
+        return sb.rpc('edu_exam_save', { p_attempt_id: attemptId, p_question_id: qid, p_answer: copy }).then(function (r) {
+          var el = document.getElementById('saveState');
+          if (el) el.textContent = r.error ? ('تعذّر الحفظ: ' + err(r.error)) : 'تم الحفظ ✓';
+        }, function () {
+          var el = document.getElementById('saveState');
+          if (el) el.textContent = 'تعذّر الحفظ — تحقق من الاتصال';
+        });
       });
+      return saveChain;
     }
 
     qs.forEach(function (q) {
@@ -571,7 +582,9 @@ window.EduExams = (function () {
         card.querySelectorAll('select[data-left]').forEach(function (s) { if (s.value) pairs[s.getAttribute('data-left')] = s.value; });
         a = { pairs: pairs };
       } else if (q.type === 'image') {
-        a = ansBy[q.id] || {};
+        // the upload handler owns this answer; the file input's own change
+        // event must not overwrite it with an empty object
+        return;
       }
       ansBy[q.id] = a;
       save(q.id, a);
@@ -620,6 +633,7 @@ window.EduExams = (function () {
         if (!ok) return;
       }
       timers.forEach(clearInterval);
+      try { await saveChain; } catch (e) {}
       var r = await sb.rpc('edu_exam_submit', { p_attempt_id: attemptId });
       if (r.error) { E.toast(err(r.error), 'bad'); return; }
       E.toast('تم التسليم — درجتك ' + r.data.score + ' من ' + r.data.max, 'ok', 6000);
