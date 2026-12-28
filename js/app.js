@@ -128,11 +128,15 @@
       { href: '#/classes', icon: '🏫', label: 'الفصول' },
       { href: '#/lessons', icon: '📅', label: 'الحصص' },
       { href: '#/students', icon: '🧑‍🎓', label: 'الطلاب' },
+      { href: '#/exams', icon: '📝', label: 'الاختبارات' },
+      { href: '#/grades', icon: '📊', label: 'الدرجات' },
       { sep: true },
       { href: '#/settings', icon: '⚙️', label: 'الإعدادات' }
     ] : [
       { href: '#/home', icon: '🏠', label: 'الرئيسية' },
       { href: '#/join', icon: '🔑', label: 'الانضمام لفصل' },
+      { href: '#/exams', icon: '📝', label: 'اختباراتي' },
+      { href: '#/grades', icon: '📊', label: 'درجاتي' },
       { href: '#/settings', icon: '⚙️', label: 'حسابي' }
     ];
     side.innerHTML = items.map(function (it) {
@@ -178,6 +182,10 @@
         else if (page === 'students') await window.EduTeacher.students(view);
         else if (page === 'lesson') await window.EduTeacher.lessonDetail(view, parts[1]);
         else if (page === 'room') await window.EduRoom.open(view, parts[1]);
+        else if (page === 'exams') await window.EduExams.teacherExams(view, parts[1]);
+        else if (page === 'exam') await window.EduExams.examEditor(view, parts[1]);
+        else if (page === 'exam-results') await window.EduExams.results(view, parts[1]);
+        else if (page === 'grades') await window.EduExams.grades(view);
         else if (page === 'settings') await window.EduTeacher.settings(view);
         else { location.hash = '#/dashboard'; }
       } else {
@@ -186,6 +194,10 @@
         else if (page === 'class') await window.EduStudent.classDetail(view, parts[1]);
         else if (page === 'lesson') await window.EduStudent.lessonDetail(view, parts[1], parts[2]);
         else if (page === 'room') await window.EduRoom.open(view, parts[1]);
+        else if (page === 'exams') await window.EduExams.studentExams(view);
+        else if (page === 'take') await window.EduExams.take(view, parts[1]);
+        else if (page === 'result') await window.EduExams.result(view, parts[1]);
+        else if (page === 'grades') await window.EduExams.grades(view);
         else if (page === 'settings') await window.EduStudent.settings(view);
         else { location.hash = '#/home'; }
       }

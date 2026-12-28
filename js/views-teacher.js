@@ -166,6 +166,7 @@ window.EduTeacher = (function () {
         <div><h1>${E.esc(c.name)}</h1>
           <div class="sub">${E.esc([c.grade, c.subject, c.group_name].filter(Boolean).join(' • '))}</div></div>
         <div class="row">
+          <a class="btn sm gold" href="#/exams/${c.id}">اختبارات الفصل</a>
           <button class="btn sm ghost" id="copyClassLink">نسخ رابط الانضمام</button>
           <button class="btn sm" id="copyClassCode">كود: ${E.esc(c.join_code)}</button>
         </div>
