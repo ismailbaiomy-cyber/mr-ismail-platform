@@ -351,6 +351,7 @@ window.EduExams = (function () {
             }
             out.innerHTML = `<div class="note-box">أُضيف ${added} سؤالًا${failed ? ' وفشل ' + failed : ''}.</div>`;
             E.toast('تم استيراد ' + added + ' سؤالًا', 'ok');
+            if (added) { close(); window.EduApp.route(); }
           } catch (e) { out.innerHTML = '<div class="err-text">' + E.esc(e.message) + '</div>'; }
         }
       }, { label: 'إغلاق', cls: 'ghost' }]
