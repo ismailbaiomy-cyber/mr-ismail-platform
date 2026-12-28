@@ -447,41 +447,41 @@ window.EduExams = (function () {
       </div>
       ${hardest.length ? `<div class="card" style="margin-bottom:14px">
         <div class="row between"><strong>أصعب الأسئلة</strong><span class="small muted">مرتبة من الأصعب</span></div>
-        <div class="table-wrap" style="margin-top:8px"><table>
-          <thead><tr><th>#</th><th>السؤال</th><th>النوع</th><th>متوسط الدرجة</th><th>نسبة الإجابة الكاملة</th></tr></thead>
-          <tbody>${hardest.map(function (s) {
-            return `<tr>
-              <td>${s.n}</td>
-              <td>${E.esc(String(s.q.text).slice(0, 90))}</td>
-              <td>${TYPES[s.q.type] || s.q.type}</td>
-              <td>${s.avgScore} / ${s.q.marks}</td>
-              <td><strong style="color:${s.fullPct >= 70 ? 'var(--ok)' : s.fullPct >= 40 ? 'var(--gold)' : 'var(--bad)'}">${s.fullPct}%</strong>
-                <div class="small muted">${s.tried} إجابة</div></td>
-            </tr>`;
-          }).join('')}</tbody></table></div>
+        <div style="margin-top:8px">${hardest.map(function (s) {
+          var tone = s.fullPct >= 70 ? 'ok' : s.fullPct >= 40 ? 'warn' : 'bad';
+          return `<div class="q-row">
+            <div class="q-row-main">
+              <strong>${s.n}. ${E.esc(String(s.q.text).slice(0, 110))}</strong>
+              <div class="small muted">${TYPES[s.q.type] || s.q.type} • متوسط ${s.avgScore} من ${s.q.marks} • ${s.tried} إجابة</div>
+            </div>
+            <span class="badge ${tone}">${s.fullPct}% إجابة كاملة</span>
+          </div>`;
+        }).join('')}</div>
       </div>` : ''}` : '';
 
     view.innerHTML = head('نتائج وتقرير: ' + ex.title, at.length + ' محاولة • الدرجة الكاملة ' + max,
       `<a class="btn ghost" href="#/exam/${examId}">← تحرير الاختبار</a>
        <button class="btn ghost" id="printReport">طباعة / PDF</button>`) +
       stats +
-      (at.length ? `<div class="table-wrap"><table>
-        <thead><tr><th>الطالب</th><th>الحالة</th><th>الدرجة</th><th>النسبة</th><th></th></tr></thead>
-        <tbody>${at.map(function (a) {
+      (at.length ? `<div class="card" style="padding:6px 14px">
+        <div class="a-row a-head"><span>الطالب</span><span>الدرجة</span><span>النسبة</span><span>الحالة</span><span></span></div>
+        ${at.map(function (a) {
           var pct = pctOf(a);
           var ph = waPhone(phones[a.student_id]);
           var msg = 'نتيجة ' + (names[a.student_id] || '') + ' في «' + ex.title + '»: ' + (a.score != null ? a.score + ' من ' + (a.max_score || max) + ' (' + pct + '%)' : 'لم تُصحح بعد') + ' — منصة مستر إسماعيل بيومي';
-          return `<tr>
-            <td><strong>${E.esc(names[a.student_id] || '—')}</strong><div class="small muted">${E.esc(E.fmtDateTime(a.submitted_at || a.started_at))}</div></td>
-            <td>${a.status === 'marked' ? '<span class="badge ok">مصحح</span>' : a.status === 'submitted' ? '<span class="badge warn">يحتاج تصحيح</span>' : '<span class="badge">جارٍ</span>'}</td>
-            <td>${a.score != null ? a.score + ' / ' + (a.max_score || max) : '—'}</td>
-            <td>${pct != null ? pct + '%' : '—'}</td>
-            <td><div class="row">
+          return `<div class="a-row">
+            <span class="a-name"><strong>${E.esc(names[a.student_id] || '—')}</strong>
+              <span class="small muted">${E.esc(E.fmtDateTime(a.submitted_at || a.started_at))}</span></span>
+            <span>${a.score != null ? a.score + ' / ' + (a.max_score || max) : '—'}</span>
+            <span>${pct != null ? pct + '%' : '—'}</span>
+            <span>${a.status === 'marked' ? '<span class="badge ok">مصحح</span>' : a.status === 'submitted' ? '<span class="badge warn">يحتاج تصحيح</span>' : '<span class="badge">جارٍ</span>'}</span>
+            <span class="a-actions">
               <button class="btn sm" data-mark="${a.id}">تصحيح / عرض</button>
               ${ph && a.score != null ? `<a class="btn sm ghost" target="_blank" rel="noopener" href="https://wa.me/${ph}?text=${encodeURIComponent(msg)}">واتساب</a>` : ''}
-            </div></td>
-          </tr>`;
-        }).join('')}</tbody></table></div>`
+            </span>
+          </div>`;
+        }).join('')}
+      </div>`
         : `<div class="card"><div class="empty"><div class="big">📊</div><div>لا محاولات بعد — التقرير يظهر تلقائيًا أول ما يسلم طالب.</div></div></div>`);
 
     var pr = document.getElementById('printReport');

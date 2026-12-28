@@ -381,3 +381,21 @@ html[data-theme="dark"] .feat-go{color:var(--gold-soft)}
 /* report stat cards */
 .stat-grid{display:grid; gap:12px; grid-template-columns:repeat(4,minmax(0,1fr)); margin-bottom:14px}
 @media (max-width:700px){ .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+
+/* ---------- report rows (work on phone and desktop) ---------- */
+.q-row{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 0; border-bottom:1px solid var(--line)}
+.q-row:last-child{border-bottom:none}
+.q-row-main{min-width:0}
+.a-row{display:grid; grid-template-columns:2fr .8fr .7fr 1fr auto; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--line)}
+.a-row:last-child{border-bottom:none}
+.a-head{font-size:.82rem; font-weight:800; color:var(--muted); border-bottom:1px solid var(--line)}
+.a-name{display:flex; flex-direction:column; min-width:0}
+.a-actions{display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end}
+@media (max-width:700px){
+  .a-head{display:none}
+  .a-row{grid-template-columns:1fr auto; gap:4px 10px; padding:12px 0}
+  .a-row > span:nth-child(2), .a-row > span:nth-child(3){font-weight:800}
+  .a-actions{grid-column:1 / -1; justify-content:stretch}
+  .a-actions .btn{flex:1}
+  .q-row{align-items:flex-start}
+}
