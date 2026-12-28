@@ -144,7 +144,12 @@ window.EduRoom = (function () {
       <div class="room-status" id="roomStatus"></div>
       <div class="room-body">
         <div class="room-stage">
+          <div class="stage-tabs">
+            <button class="stage-tab active" data-stage="people">المشاركون</button>
+            <button class="stage-tab" data-stage="board">السبورة</button>
+          </div>
           <div class="tiles" id="tiles"></div>
+          <div id="wbPanel" class="wb-panel hide"></div>
         </div>
         <aside class="room-side">
           <div class="room-side-head">
@@ -180,6 +185,16 @@ window.EduRoom = (function () {
     applyChatMode();
 
     document.getElementById('leaveBtn').onclick = function () { leave(); };
+    E.$$('[data-stage]', view).forEach(function (b) {
+      b.onclick = function () {
+        var s = b.getAttribute('data-stage');
+        E.$$('[data-stage]', view).forEach(function (x) { x.classList.toggle('active', x === b); });
+        document.getElementById('tiles').classList.toggle('hide', s !== 'people');
+        var panel = document.getElementById('wbPanel');
+        panel.classList.toggle('hide', s !== 'board');
+        if (s === 'board') mountBoard();
+      };
+    });
     var endBtn = document.getElementById('endBtn');
     if (endBtn) endBtn.onclick = async function () {
       var ok = await E.confirm('إنهاء الحصة', 'سيتم إنهاء الحصة لكل الطلاب وتسجيل خروجهم.', 'إنهاء');
@@ -236,6 +251,7 @@ window.EduRoom = (function () {
     ch.on('broadcast', { event: 'chat' }, function (m) { appendChat(m.payload); });
     ch.on('broadcast', { event: 'ctrl' }, function (m) { onCtrl(m.payload); });
     ch.on('broadcast', { event: 'hand' }, function (m) { onHand(m.payload); });
+    ch.on('broadcast', { event: 'wb' }, function (m) { if (window.EduWB) window.EduWB.handle(m.payload); });
 
     await new Promise(function (resolve) {
       ch.subscribe(async function (status) {
@@ -439,6 +455,17 @@ window.EduRoom = (function () {
     if (el) { el.srcObject = null; el.remove(); }
     delete R.peers[id];
     paintTiles();
+  }
+
+  var boardMounted = false;
+  function mountBoard() {
+    if (boardMounted || !window.EduWB) return;
+    boardMounted = true;
+    window.EduWB.init({
+      root: document.getElementById('wbPanel'),
+      isTeacher: R.isTeacher,
+      send: function (payload) { if (R.channel) R.channel.send({ type: 'broadcast', event: 'wb', payload: payload }); }
+    });
   }
 
   /* ---------------- controls ---------------- */
@@ -719,6 +746,7 @@ window.EduRoom = (function () {
 
   function teardown() {
     if (!R) return;
+    if (window.EduWB) { try { window.EduWB.destroy(); } catch (e) {} }
     Object.keys(R.peers).forEach(function (id) { closePeer(id); });
     try { if (R.channel) E.sb.removeChannel(R.channel); } catch (e) {}
     if (R.micStream) { try { R.micStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} }
