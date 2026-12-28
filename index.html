@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="منصة إسماعيل">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="css/styles.css?v=20261229d">
+<link rel="stylesheet" href="css/styles.css?v=20261229e">
 </head>
 <body>
 
@@ -68,7 +68,7 @@
       </a>
       <a class="feat feat-link" href="app.html?next=classes#/login">
         <div class="ico">🏫</div><h3>الفصول والدعوات <span class="badge ok">جاهز</span></h3>
-        <p>إنشاء فصول بالصف والمادة والمجموعة، كود انضمام لكل فصل، ودعوة الطلاب برابط ورسالة واتساب جاهزة.</p>
+        <p>إنشاء فصول بالصف والمادة والمجموعة، كود انضمام لكل فصل، دعوة الطلاب برابط ورسالة واتساب، ومكتبة ملفات لكل فصل (PDF وصور وفيديو).</p>
         <span class="feat-go">افتح ←</span>
       </a>
       <a class="feat feat-link" href="app.html?next=students#/login">
@@ -91,14 +91,16 @@
         <p>قلم وأشكال ونص وصور وصفحات PDF، مزامنة لحظية للطلاب، وحفظ PNG وPDF.</p>
         <span class="feat-go">من داخل الحصة ←</span>
       </a>
-      <div class="feat feat-soon" aria-disabled="true">
-        <div class="ico">📝</div><h3>الاختبارات والواجبات <span class="badge warn">قيد التنفيذ</span></h3>
-        <p>كل أنواع الأسئلة، استيراد من Word/Excel/PDF، وOCR عربي بمفتاح Gemini.</p>
-      </div>
-      <div class="feat feat-soon" aria-disabled="true">
-        <div class="ico">📊</div><h3>الدرجات والتقارير <span class="badge warn">قيد التنفيذ</span></h3>
-        <p>سجل درجات لكل طالب، متوسطات وترتيب، وتصدير Excel وPDF وإرسال النتيجة لولي الأمر.</p>
-      </div>
+      <a class="feat feat-link" href="app.html?next=exams#/login">
+        <div class="ico">📝</div><h3>الاختبارات والواجبات <span class="badge ok">جاهز</span></h3>
+        <p>سبعة أنواع أسئلة، استيراد من Excel/CSV، مؤقت وحفظ تلقائي، تصحيح آلي ويدوي، ونتيجة لكل طالب. (OCR لصورة ورقة الطالب لسه محتاج مفتاح Gemini.)</p>
+        <span class="feat-go">افتح ←</span>
+      </a>
+      <a class="feat feat-link" href="app.html?next=grades#/login">
+        <div class="ico">📊</div><h3>الدرجات والتقارير <span class="badge ok">جاهز</span></h3>
+        <p>درجات كل طالب ونسبته، توزيع الدرجات، أصعب الأسئلة، تصدير Excel/CSV وطباعة PDF، وإرسال النتيجة على واتساب.</p>
+        <span class="feat-go">افتح ←</span>
+      </a>
       <div class="feat feat-soon" aria-disabled="true">
         <div class="ico">🔐</div><h3>الأمان والصلاحيات <span class="badge">مطبَّق في كل شاشة</span></h3>
         <p>دخول منفصل للمعلم والطالب، وقواعد أمان في قاعدة البيانات تمنع الطالب من رؤية بيانات غيره أو تعديل درجاته.</p>
@@ -116,11 +118,11 @@
     <div class="phases">
       <div class="phase done"><span class="n">✓</span><div><strong>المرحلة ١ — الحسابات وقاعدة البيانات</strong><div class="small muted">منجزة ومختبرة</div></div></div>
       <div class="phase done"><span class="n">✓</span><div><strong>المرحلة ٢ — الفصول ودعوات الطلاب</strong><div class="small muted">منجزة ومختبرة</div></div></div>
-      <div class="phase"><span class="n">٣</span><div><strong>الفصل المباشر والصوت والدردشة</strong><div class="small muted">قيد التنفيذ</div></div></div>
-      <div class="phase"><span class="n">٤</span><div><strong>السبورة والصور والفيديو والملفات</strong><div class="small muted">لم تبدأ</div></div></div>
-      <div class="phase"><span class="n">٥</span><div><strong>الاختبارات وOCR واستيراد الأسئلة</strong><div class="small muted">لم تبدأ</div></div></div>
-      <div class="phase"><span class="n">٦</span><div><strong>الدرجات والتقارير والتصدير</strong><div class="small muted">لم تبدأ</div></div></div>
-      <div class="phase"><span class="n">٧</span><div><strong>اختبار شامل وإصلاح وتحسين الأداء</strong><div class="small muted">لم تبدأ</div></div></div>
+      <div class="phase done"><span class="n">✓</span><div><strong>المرحلة ٣ — الفصل المباشر والصوت والدردشة</strong><div class="small muted">منجزة ومختبرة (الصوت الجماعي محتاج جهازين للتأكيد)</div></div></div>
+      <div class="phase done"><span class="n">✓</span><div><strong>المرحلة ٤ — السبورة والصور وملفات PDF</strong><div class="small muted">منجزة ومختبرة</div></div></div>
+      <div class="phase done"><span class="n">✓</span><div><strong>المرحلة ٥ — الاختبارات واستيراد الأسئلة</strong><div class="small muted">منجزة ومختبرة (OCR لسه محتاج مفتاح Gemini)</div></div></div>
+      <div class="phase done"><span class="n">✓</span><div><strong>المرحلة ٦ — الدرجات والتقارير والتصدير</strong><div class="small muted">منجزة ومختبرة</div></div></div>
+      <div class="phase"><span class="n">٧</span><div><strong>المرحلة ٧ — مكتبة الملفات والصقل النهائي</strong><div class="small muted">شغالة الآن: مكتبة ملفات الفصل — والباقي جارٍ</div></div></div>
     </div>
   </div>
 </section>
