@@ -278,7 +278,7 @@ window.EduWB = (function () {
   }
   function updatePagesLabel() {
     var el = S.root.querySelector('#wbPages');
-    if (el) el.textContent = (S.cur + 1) + ' / ' + S.pages.length;
+    if (el) el.textContent = (Math.min(S.cur, S.pages.length - 1) + 1) + ' / ' + S.pages.length;
   }
 
   /* ---------------- images ---------------- */
@@ -356,7 +356,7 @@ window.EduWB = (function () {
           S.pages.shift();
           S.send({ op: 'delpage', index: 0 });
         }
-        S.cur = S.pages.length - n;
+        S.cur = Math.max(0, S.pages.length - n);
         setStatus('');
         draw();
         E.toast('تم فتح ' + n + ' صفحة من الملف', 'ok');
@@ -475,6 +475,8 @@ window.EduWB = (function () {
 
   function draw() {
     if (!S) return;
+    if (S.cur >= S.pages.length) S.cur = S.pages.length - 1;
+    if (S.cur < 0) S.cur = 0;
     var p = S.pages[S.cur] || { objs: [], bg: null };
     S.ctxBg.setTransform(1, 0, 0, 1, 0, 0);
     S.ctxBg.clearRect(0, 0, W, H);
