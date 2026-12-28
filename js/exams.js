@@ -422,11 +422,14 @@ window.EduExams = (function () {
               var scEl = box.querySelector('[data-score="' + q.id + '"]');
               var ntEl = box.querySelector('[data-note="' + q.id + '"]');
               var manual = scEl ? parseFloat(scEl.value) : null;
+              // isNaN(null) is false, so a missing input must be excluded explicitly;
+              // otherwise auto-graded questions got manual_score = 0 and their marks were lost
+              if (manual != null && isNaN(manual)) manual = null;
               var patch = {
                 attempt_id: attemptId, question_id: q.id,
                 answer: x.answer || {},
                 auto_score: x.auto_score != null ? x.auto_score : null,
-                manual_score: isNaN(manual) ? null : Math.min(manual, Number(q.marks)),
+                manual_score: manual == null ? null : Math.min(manual, Number(q.marks)),
                 feedback: ntEl ? ntEl.value : null,
                 updated_at: new Date().toISOString()
               };
