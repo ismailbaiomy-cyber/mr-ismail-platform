@@ -151,8 +151,9 @@ window.EduWB = (function () {
   }
 
   function onDown(e) {
+    if (e.pointerType === 'touch' && e.isPrimary === false) return;
     if (!S.canDraw) { E.toast('الكتابة مغلقة — اطلب من المعلم السماح لك', 'warn', 2500); return; }
-    S.cv.setPointerCapture && S.cv.setPointerCapture(e.pointerId);
+    try { if (S.cv.setPointerCapture) S.cv.setPointerCapture(e.pointerId); } catch (err) {}
     var p = pos(e);
     var page = S.pages[S.cur];
 
