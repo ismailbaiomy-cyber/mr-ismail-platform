@@ -2,7 +2,7 @@
 window.EduLib = (function () {
   // app.js loads after this file, so the client is resolved on first use
   var sbCache = null;
-  function sb() { if (!sbCache) sbCache = window.EduApp.sb; return sbCache; }
+  function sb() { if (!sbCache) sbCache = window.Edu.sb; return sbCache; }
   var BUCKET = 'edu-files';
   var MAX_MB = 50;
 
