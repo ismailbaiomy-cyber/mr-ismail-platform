@@ -339,3 +339,16 @@ html[data-theme="dark"] .wb-status{color:var(--gold-soft)}
 html[data-theme="dark"] .feat-go{color:var(--gold-soft)}
 .feat-soon{opacity:.62; cursor:default; background:var(--card-2); border-style:dashed; box-shadow:none}
 .feat-soon:hover{transform:none; box-shadow:none}
+
+/* ---------- mobile top bar fix (360px phones) ---------- */
+@media (max-width:520px){
+  .app-top .wrap{height:58px; gap:8px}
+  .app-top .brand{min-width:0; flex:1}
+  .app-top .brand span:not(.mark){white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:150px; font-size:.92rem}
+  .app-top .brand small{display:none}
+  .app-top .who .small{display:none}
+  .app-top .avatar{width:30px; height:30px; font-size:.75rem}
+  .app-top .icon-btn{padding:6px}
+  .site-nav .wrap{height:60px}
+  .brand span:not(.mark){font-size:.95rem}
+}
