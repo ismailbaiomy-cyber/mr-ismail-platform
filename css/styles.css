@@ -202,8 +202,8 @@ html[data-theme="dark"] .note-box{color:var(--gold-soft)}
 
 @media (max-width:900px){
   .app-body{grid-template-columns:1fr; padding-bottom:90px}
-  .side{position:fixed; inset-block-end:0; inset-inline:0; top:auto; flex-direction:row; overflow-x:auto; background:var(--card); border-top:1px solid var(--line); padding:8px; gap:4px; z-index:35; box-shadow:0 -6px 20px rgba(0,0,0,.08)}
-  .side a{flex-direction:column; font-size:.72rem; padding:8px 12px; min-width:74px; text-align:center; gap:3px}
+  .side{position:fixed; inset-block-end:0; inset-inline:0; top:auto; flex-direction:row; overflow-x:hidden; background:var(--card); border-top:1px solid var(--line); padding:8px; gap:4px; z-index:35; box-shadow:0 -6px 20px rgba(0,0,0,.08)}
+  .side a{flex:1 1 0; flex-direction:column; font-size:.66rem; padding:8px 6px; min-width:0; text-align:center; gap:3px; line-height:1.15; overflow-wrap:anywhere}
   .side .sep{display:none}
   .site-nav .links{display:none}
   h1{font-size:1.45rem}
