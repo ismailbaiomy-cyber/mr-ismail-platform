@@ -36,3 +36,8 @@ Mr. Ismail Baiomy Educational Platform
 ## حواجز ضد الحذف والتعديل الجماعي
 - `sql/007_hardening.sql`: أي أمر حذف أو تعديل يمسّ أكثر من صف واحد يُرفض على مستوى قاعدة البيانات (`bulk_operation_blocked`) لكل الجلسات بما فيها service_role.
 - الحذف المباشر من الجداول ممنوع على جلسات المعلم والطالب؛ الحذف يمرّ فقط عبر دوال بمعرّف صريح تتحقق من الملكية: `edu_delete_class`, `edu_delete_lesson`, `edu_delete_exam`, `edu_delete_question`, `edu_delete_material`, `edu_remove_student`.
+
+## الرسايل الخاصة (1:1)
+- `sql/008_dm.sql`: جدولا `edu_dm_threads` و`edu_dm_messages`، وكل الكتابة عبر دوال: `edu_dm_open`, `edu_dm_send`, `edu_dm_mark_read`, `edu_dm_inbox`.
+- الطالب يرى محادثاته هو فقط، ولا يستطيع فتح محادثة بنفسه ولا مراسلة طالب آخر. المعلم يفتح المحادثة من صفحة الطلاب بزر «💬 رسالة» أو من صفحة «الرسايل».
+- عدّاد غير المقروء في القائمة، وتحديث لحظي عبر Realtime مع تحديث احتياطي كل ١٢ ثانية.
