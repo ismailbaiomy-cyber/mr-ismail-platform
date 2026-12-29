@@ -132,6 +132,7 @@
       { href: '#/students', icon: '🧑‍🎓', label: 'الطلاب' },
       { href: '#/exams', icon: '📝', label: 'الاختبارات' },
       { href: '#/grades', icon: '📊', label: 'الدرجات' },
+      { href: '#/messages', icon: '💬', label: 'الرسايل' },
       { sep: true },
       { href: '#/settings', icon: '⚙️', label: 'الإعدادات' }
     ] : [
@@ -139,6 +140,7 @@
       { href: '#/join', icon: '🔑', label: 'الانضمام لفصل' },
       { href: '#/exams', icon: '📝', label: 'اختباراتي' },
       { href: '#/grades', icon: '📊', label: 'درجاتي' },
+      { href: '#/messages', icon: '💬', label: 'الرسايل' },
       { href: '#/settings', icon: '⚙️', label: 'حسابي' }
     ];
     side.innerHTML = items.map(function (it) {
@@ -175,6 +177,7 @@
     var parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean);
     var page = parts[0] || (profile.role === 'teacher' ? 'dashboard' : 'home');
     markActive('#/' + page);
+    if (page !== 'messages' && window.EduMessages) window.EduMessages.stop();
 
     // public-ish routes
     if (page === 'login') { showAuth('login'); return; }
@@ -195,6 +198,7 @@
         else if (page === 'exam') await window.EduExams.examEditor(view, parts[1]);
         else if (page === 'exam-results') await window.EduExams.results(view, parts[1]);
         else if (page === 'grades') await window.EduExams.grades(view);
+        else if (page === 'messages') await (parts[1] ? window.EduMessages.thread(view, parts[1]) : window.EduMessages.inbox(view));
         else if (page === 'settings') await window.EduTeacher.settings(view);
         else { location.hash = '#/dashboard'; }
       } else {
@@ -207,10 +211,12 @@
         else if (page === 'take') await window.EduExams.take(view, parts[1]);
         else if (page === 'result') await window.EduExams.result(view, parts[1]);
         else if (page === 'grades') await window.EduExams.grades(view);
+        else if (page === 'messages') await (parts[1] ? window.EduMessages.thread(view, parts[1]) : window.EduMessages.inbox(view));
         else if (page === 'settings') await window.EduStudent.settings(view);
         else { location.hash = '#/home'; }
       }
     } catch (e) { fail(e); }
+    if (window.EduMessages) setTimeout(function () { window.EduMessages.refreshBadge(); }, 400);
   }
 
   async function boot() {

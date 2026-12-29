@@ -638,12 +638,18 @@ window.EduTeacher = (function () {
             <td><span class="code-pill">${E.esc(s.login_code || '—')}</span></td>
             <td>${E.esc(s.phone || '—')}</td>
             <td>${s.status === 'active' ? '<span class="badge ok">نشط</span>' : s.status === 'blocked' ? '<span class="badge bad">محظور</span>' : '<span class="badge warn">مُزال</span>'}</td>
-            <td>${s.phone ? `<a class="btn sm wa" href="${E.waTo(s.phone, 'السلام عليكم، بيانات دخولك على منصة مستر إسماعيل بيومي: كود الدخول ' + (s.login_code || '') + ' — الرابط: ' + E.links.siteBase() + 'app.html')}" target="_blank" rel="noopener">واتساب</a>` : ''}</td>
+            <td class="stu-actions">
+              <button class="btn sm ghost" data-dm="${s.id}">💬 رسالة</button>
+              ${s.phone ? `<a class="btn sm wa" href="${E.waTo(s.phone, 'السلام عليكم، بيانات دخولك على منصة مستر إسماعيل بيومي: كود الدخول ' + (s.login_code || '') + ' — الرابط: ' + E.links.siteBase() + 'app.html')}" target="_blank" rel="noopener">واتساب</a>` : ''}</td>
           </tr>`;
         }).join('')}</tbody></table></div>` : `<div class="empty"><div class="big">🔎</div><div>لا نتائج.</div></div>`;
     }
     render('');
     document.getElementById('stuSearch').oninput = function (e) { render(e.target.value); };
+    document.getElementById('stuTable').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-dm]');
+      if (b && window.EduMessages) window.EduMessages.openWith(b.getAttribute('data-dm'));
+    });
   }
 
   /* ==================== LESSON DETAIL ==================== */
