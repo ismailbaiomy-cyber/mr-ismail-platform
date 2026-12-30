@@ -24,6 +24,8 @@ TABLES = [
     ("edu_answers", "attempt_id"),
     ("edu_materials", "id"),
     ("edu_messages", "id"),
+    ("edu_dm_threads", "id"),
+    ("edu_dm_messages", "id"),
 ]
 PAGE = 1000
 

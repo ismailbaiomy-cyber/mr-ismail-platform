@@ -9,7 +9,7 @@ import csv, json, os, sys, tempfile, urllib.request, zipfile
 
 TABLES = ["edu_profiles", "edu_classes", "edu_class_students", "edu_lessons", "edu_attendance",
           "edu_events", "edu_exams", "edu_questions", "edu_attempts", "edu_answers",
-          "edu_materials", "edu_messages"]
+          "edu_materials", "edu_messages", "edu_dm_threads", "edu_dm_messages"]
 
 
 def sql(ref, pat, query):
